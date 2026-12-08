@@ -1,5 +1,7 @@
 import numpy as np
 import pytest
+from maybempi import SerialComm
+from plasmacoll import ParticleArrays
 
 from freeofcharge import IonSpecies, NeutralBeam, Plasma, tangential_injection
 
@@ -96,28 +98,31 @@ def test_plasma_rejects_charge_imbalance():
         )
 
 
-def beamline_dataset(num=6):
-    """Markers in the layout of beamtracer's ``Markers.to_dataset``."""
-    import xarray as xr
-    from plasmacoll.constants import ATOMIC_MASS
+DEUTERON_ATOM = 2.014 * 1.66053906660e-27
+
+
+def beamline_dataset(num=6, **kwargs):
+    """Markers as a beamline model hands them on (takeout's beam-marker layout)."""
+    from takeout import beam_markers
 
     rng = np.random.default_rng(0)
     position = rng.normal(size=(3, num))
     velocity = np.vstack([np.full(num, 1e7), rng.normal(0, 1e4, (2, num))])
-    return xr.Dataset(
-        {
-            "position": (("component", "marker"), position),
-            "velocity": (("component", "marker"), velocity),
-            "weight": ("marker", np.arange(1.0, num + 1) * 1e15),
-            "state": ("marker", ["0", "+", "0", "-", "0", "0"][:num]),
-        },
-        coords={"component": ["x", "y", "z"]},
-        attrs={"mass": 2.014 * ATOMIC_MASS, "states": ["-", "0", "+"]},
+    return beam_markers(
+        position,
+        velocity,
+        np.arange(1.0, num + 1) * 1e15,
+        mass=DEUTERON_ATOM,
+        state=["0", "+", "0", "-", "0", "0"][:num],
+        **kwargs,
     )
 
 
 def test_a_beam_from_a_beamline_dataset_keeps_the_neutrals():
-    data = beamline_dataset()
+    from takeout import Placement
+
+    placement = Placement([3.0, 1.0, 0.0], [-1.0, 0.0, 0.0])
+    data = beamline_dataset(placement=placement, beamlet=[0, 0, 1, 1, 2, 2])
     beam = NeutralBeam.from_dataset(data)
     neutral = np.array([0, 2, 4, 5])
     assert beam.mass_number == 2
@@ -128,15 +133,62 @@ def test_a_beam_from_a_beamline_dataset_keeps_the_neutrals():
     assert np.allclose(
         np.asarray(beam.markers.velocities), data.velocity.values[:, neutral].T
     )
-    energy = 0.5 * beam.mass * np.sum(data.velocity.values[:, neutral] ** 2, axis=0)
-    weights = data.weight.values[neutral]
-    assert beam.power() == pytest.approx(np.sum(weights * energy))
+    assert np.array_equal(beam.beamlet, [0, 1, 2, 2])
+    # the atoms keep the mass of the dataset, so the beam carries its power
+    assert beam.mass == DEUTERON_ATOM
+    assert beam.power() == pytest.approx(
+        float(data.power.values[neutral].sum()), rel=1e-13
+    )
+    assert NeutralBeam.from_dataset(data, mass_number=3).mass_number == 3
+    # with MPI every rank takes its share of the neutrals
+    assert NeutralBeam.from_dataset(data, comm=SerialComm()).size == 4
 
 
-def test_a_beam_from_a_dataset_needs_its_mass():
-    data = beamline_dataset()
-    data.attrs.pop("mass")
-    with pytest.raises(ValueError, match="mass_number"):
-        NeutralBeam.from_dataset(data)
-    assert NeutralBeam.from_dataset(data, mass_number=1).mass_number == 1
-    assert NeutralBeam.from_dataset(data.drop_vars("state"), mass_number=2).size == 6
+def test_a_beam_from_a_dataset_is_placed_and_checked():
+    from takeout import FormatError, Placement
+
+    placement = Placement([3.0, 1.0, 0.2], [-1.0, 1.0, 0.0], axis_point=2.0)
+    local = beamline_dataset()
+    placed = NeutralBeam.from_dataset(beamline_dataset(placement=placement))
+    beam = NeutralBeam.from_dataset(local, placement=placement)
+    assert beam.beamlet is None
+    assert np.allclose(
+        np.asarray(beam.markers.positions), np.asarray(placed.markers.positions)
+    )
+    assert np.allclose(
+        np.asarray(beam.markers.velocities), np.asarray(placed.markers.velocities)
+    )
+    with pytest.raises(ValueError, match="give the placement"):
+        NeutralBeam.from_dataset(local)
+    with pytest.raises(ValueError, match="already placed"):
+        NeutralBeam.from_dataset(
+            beamline_dataset(placement=placement), placement=placement
+        )
+    # a reader that took the deuteron as two atomic mass units lost 0.7 % of the power
+    with pytest.raises(FormatError, match="power: not weight times"):
+        NeutralBeam.from_dataset(local.assign_attrs(mass=2 * 1.66053906660e-27))
+    with pytest.raises(FormatError, match="Conventions"):
+        NeutralBeam.from_dataset(local.assign_attrs(Conventions=""))
+
+
+def test_beams_keep_their_mass_and_beamlets_when_joined():
+    position, velocity = np.zeros((3, 3)), np.ones((3, 3))
+    arrays = ParticleArrays(position, velocity, np.ones(3))
+    light = NeutralBeam(arrays, 2)
+    heavy = NeutralBeam(arrays, 2, DEUTERON_ATOM, beamlet=[4, 5, 6])
+    assert light.mass == pytest.approx(2 * 1.66053906660e-27)
+    assert np.allclose(np.asarray(heavy.energies) / np.asarray(light.energies), 1.007)
+    joined = NeutralBeam.concatenate([heavy, heavy])
+    assert joined.mass == DEUTERON_ATOM
+    assert np.array_equal(joined.beamlet, [4, 5, 6, 4, 5, 6])
+    assert NeutralBeam.concatenate([light, light]).beamlet is None
+    with pytest.raises(ValueError, match="different atom masses"):
+        NeutralBeam.concatenate([light, heavy])
+    with pytest.raises(ValueError, match="one index per marker"):
+        NeutralBeam(arrays, 2, beamlet=[1, 2])
+    gaussian = NeutralBeam.gaussian(
+        (0, 0, 0), (1, 0, 0), 1e6, 1e6, mass=DEUTERON_ATOM, markers=10
+    )
+    assert gaussian.mass == DEUTERON_ATOM
+    assert gaussian.power() == pytest.approx(1e6)
+    assert np.allclose(np.asarray(gaussian.energies), 1e6)

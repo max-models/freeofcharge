@@ -53,6 +53,18 @@ accelerator and the neutralizer (picnic, carafe) into the plasma.
   transmission. `examples/injector_chain.py` scans RF power and
   neutralizer gas against the neutral power, driven current and
   shine-through.
+- **Beamline hand-off** (`NeutralBeam.from_dataset`, the `markers`
+  extra): the neutrals a beamline model hands on at the port,
+  beamtracer’s or picnic’s, in takeout’s beam-marker layout, placed in
+  the machine with a `takeout.Placement`; they keep their mass and the
+  index of their beamlet, so the deposition reports each aperture’s
+  share (`Deposition.beamlet_powers`). `stray_field_map` gives the
+  machine’s field back to the beamline as a field map in its frame.
+- **Beamline** (`freeofcharge.beamline`, the `chain` extra): the beam
+  from the grounded grid to the port traced by beamtracer (beamlets, gas
+  neutralizer, residual-ion dump, duct with reionization), injected into
+  the plasma (`inject`), and both as one design problem for beamtracer’s
+  searches (`InjectorDesign`).
 
 Arrays live on the cunumpy backend (NumPy or CuPy); with MPI (maybempi)
 every rank traces its own markers and the profiles are summed once.

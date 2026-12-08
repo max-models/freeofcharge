@@ -46,7 +46,7 @@ import scope_profiler as sp
 import xarray as xr
 from maybempi import MPI
 from methodcard import method
-from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
+from plasmacoll.constants import ELEMENTARY_CHARGE
 from plasmacoll.units import to_unit
 from scipy.integrate import cumulative_simpson, cumulative_trapezoid
 from scipy.signal import fftconvolve
@@ -453,7 +453,7 @@ def slowing_down_response(
         raise ValueError("Simpson's rule needs an odd number of speeds")
     plasma.check_radial_coordinate(surfaces.radial_coordinate)
     n_shells = len(surfaces.rho_edges) - 1
-    mass = deposition.mass_number * ATOMIC_MASS
+    mass = deposition.mass
     births = deposition.births
     rho = xp.minimum(xp.asarray(deposition.birth_rho), 1.0)
     ne = plasma.electron_density(rho)

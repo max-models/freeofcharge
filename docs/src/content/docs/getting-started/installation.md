@@ -33,6 +33,12 @@ which pip installs with it:
 
 plasmacoll and simgeometry come from their `devel` branches on GitHub, so pip needs `git`.
 
+The hand-off with a beamline model is optional: `pip install 'freeofcharge[markers]'` adds
+[takeout](https://github.com/max-models/takeout), the owner of the beam-marker layout that
+`NeutralBeam.from_dataset` reads and of the field maps `stray_field_map` writes;
+`'freeofcharge[chain]'` adds beamtracer, carafe and tree-d-3d for the injector chain and the
+beamline stage (`freeofcharge.beamline`).
+
 ## GPUs and MPI
 
 The arrays live on the cunumpy backend. To run on a GPU, install CuPy and select its

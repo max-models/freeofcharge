@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from maybempi import SerialComm
 from plasmacoll import ParticleArrays
 
 from freeofcharge import (
@@ -173,3 +174,87 @@ def test_deposition_matches_the_ray_casting_reference():
     assert float(np.asarray(dep.birth_rate)[10]) == pytest.approx(
         2.692815512522941e18, rel=1e-12
     )
+
+
+def test_births_and_wall_hits_point_back_to_their_markers(equilibrium):
+    plasma = Plasma.parabolic(2e19, 5e3, ions={"D": (2, 1, 1.0)})
+    origin, direction = tangential_injection(R0, R0 + 3 * A)
+    beam = NeutralBeam.gaussian(
+        origin, direction, 100e3, 5e6, width=0.1, divergence=0.01, markers=300, seed=5
+    )
+    beam.beamlet = np.arange(300) % 5
+    result = deposit(
+        beam,
+        equilibrium,
+        plasma,
+        step=5e-3,
+        births_per_marker=2,
+        seed=6,
+        chunk_points=40_000,
+    )
+    velocities = np.asarray(beam.markers.velocities)
+    weights = np.asarray(beam.markers.weights)
+    transmission = np.asarray(result.transmission)
+    # a birth and a wall hit fly on with their marker's velocity and share its stream
+    assert np.array_equal(
+        np.asarray(result.births.velocities), velocities[result.birth_marker]
+    )
+    assert np.allclose(
+        np.asarray(result.births.weights),
+        (weights * (1 - transmission))[result.birth_marker] / 2,
+    )
+    assert np.array_equal(
+        np.asarray(result.wall_hits.velocities), velocities[result.wall_hit_marker]
+    )
+    assert np.allclose(
+        np.asarray(result.wall_hits.weights),
+        (weights * transmission)[result.wall_hit_marker],
+    )
+    assert np.asarray(result.marker_power).sum() == pytest.approx(5e6, rel=1e-12)
+    # beamlet by beamlet: what each injects, deposits and shines through
+    by_beamlet = result.beamlet_powers()
+    assert list(by_beamlet.beamlet.values) == [0, 1, 2, 3, 4]
+    assert by_beamlet.identical(result.beamlet_powers(SerialComm()))
+    assert np.allclose(by_beamlet.injected_power, 1e6)
+    assert float(by_beamlet.absorbed_power.sum()) == pytest.approx(
+        result.absorbed_power, rel=1e-10
+    )
+    assert float(by_beamlet.shine_through_power.sum()) == pytest.approx(
+        result.shine_through_power, rel=1e-10
+    )
+    assert np.allclose(
+        by_beamlet.shine_through_fraction,
+        by_beamlet.shine_through_power / by_beamlet.injected_power,
+    )
+    # joined depositions keep counting the markers on
+    both = type(result).combine([result, result])
+    assert np.array_equal(both.beamlet, np.tile(beam.beamlet, 2))
+    assert np.array_equal(
+        both.birth_marker[len(result.birth_marker) :], result.birth_marker + 300
+    )
+    assert np.array_equal(
+        both.wall_hit_marker[len(result.wall_hit_marker) :],
+        result.wall_hit_marker + 300,
+    )
+    assert np.allclose(both.beamlet_powers().injected_power, 2e6)
+    beam.beamlet = None
+    with pytest.raises(ValueError, match="no beamlet index"):
+        deposit(
+            beam, equilibrium, plasma, step=2e-2, births_per_marker=0
+        ).beamlet_powers()
+
+
+def test_the_atom_mass_sets_the_power_not_the_stopping(equilibrium):
+    plasma = flat_plasma()
+    light = pencil((R0 + 2 * A, 0.0, 0.0), (-1.0, 0.0, 0.0))
+    heavy = NeutralBeam(light.markers, 2, 2.014 * 1.66053906660e-27)
+    a = deposit(light, equilibrium, plasma, step=5e-3, births_per_marker=0)
+    b = deposit(heavy, equilibrium, plasma, step=5e-3, births_per_marker=0)
+    # the same speed: the same attenuation; 0.7 % more mass: 0.7 % more power
+    assert b.shine_through_fraction == pytest.approx(
+        a.shine_through_fraction, rel=1e-12
+    )
+    assert b.injected_power == pytest.approx(1.007 * a.injected_power, rel=1e-12)
+    assert b.mass == heavy.mass and a.mass == pytest.approx(2 * 1.66053906660e-27)
+    with pytest.raises(ValueError, match="different atom masses"):
+        type(a).combine([a, b])

@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import xarray as xr
+from takeout import Placement, beam_markers, write_beam_markers
 
 from freeofcharge import (
     BeamSource,
@@ -575,21 +576,71 @@ def test_options_reach_the_steps(tmp_path):
     np.testing.assert_allclose(inputs.options["rho_edges"], np.linspace(0, 1, 11))
 
 
+def test_markers_in_the_beamline_frame_are_placed(tmp_path):
+    origin, direction = [12.0, -5.3, 0.0], [-1.0, 0.0, 0.0]
+    placement = Placement(origin, direction, axis_point=7.0)
+    machine = _beam(markers=20)
+    local = placement.points_to_beamline(np.asarray(machine.markers.positions).T)
+    write_beam_markers(
+        beam_markers(
+            local,
+            placement.vectors_to_beamline(np.asarray(machine.markers.velocities).T),
+            np.asarray(machine.markers.weights),
+            mass=2.014 * 1.66053906660e-27,
+        ),
+        tmp_path / "port.nc",
+    )
+    table = {
+        "kind": "markers",
+        "path": "port.nc",
+        "origin": origin,
+        "direction": direction,
+        "axis_point": 7.0,
+    }
+    params = {
+        "equilibrium": {
+            "kind": "solovev",
+            "major_radius": 6.2,
+            "minor_radius": 1.8,
+            "elongation": 1.7,
+            "toroidal_field": 5.3,
+        },
+        "plasma": {
+            "kind": "tabulated",
+            "rho": [0.0, 1.0],
+            "ne": [1e20, 1e19],
+            "te": [1e4, 1e3],
+            "ti": [1e4, 1e3],
+            "ions": {"D": {"mass_number": 2, "charge": 1, "density": [1e20, 1e19]}},
+        },
+        "beams": [table],
+    }
+    beam = build_inputs(params, tmp_path).beams["beam1"]
+    assert np.allclose(
+        np.asarray(beam.markers.positions), np.asarray(machine.markers.positions)
+    )
+    assert np.allclose(
+        np.asarray(beam.markers.velocities), np.asarray(machine.markers.velocities)
+    )
+    assert beam.mass == 2.014 * 1.66053906660e-27
+    del table["direction"]
+    with pytest.raises(ParameterError, match="both origin and direction"):
+        build_inputs(params, tmp_path)
+
+
 def test_other_kinds_build(tmp_path, equilibrium):
     equilibrium.to_geqdsk(tmp_path / "g.eqdsk")
     beam = _beam(markers=20)
-    markers = xr.Dataset(
-        {
-            "position": (("component", "marker"), np.asarray(beam.markers.positions).T),
-            "velocity": (
-                ("component", "marker"),
-                np.asarray(beam.markers.velocities).T,
-            ),
-            "weight": ("marker", np.asarray(beam.markers.weights)),
-        },
-        attrs={"mass": 2 * 1.66053906660e-27},
+    write_beam_markers(
+        beam_markers(
+            np.asarray(beam.markers.positions).T,
+            np.asarray(beam.markers.velocities).T,
+            np.asarray(beam.markers.weights),
+            mass=2 * 1.66053906660e-27,
+            placement=Placement([0.0, 0.0, 0.0], [1.0, 0.0, 0.0]),
+        ),
+        tmp_path / "markers.nc",
     )
-    markers.to_netcdf(tmp_path / "markers.nc")
     rho = np.linspace(0, 1, 11)
     ne = 1e20 * (1 - 0.9 * rho**2)
     text = f"""
