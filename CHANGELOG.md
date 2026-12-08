@@ -7,6 +7,19 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The beamline stage (`freeofcharge.beamline`, the `chain` extra): `Beamline` traces a
+  negative-ion beam from the grounded grid to the port with beamtracer (beamlets aimed at a
+  focus, gas neutralizer, electrostatic residual-ion dump, duct with scraping and
+  reionization), `inject` and `inject_markers` deposit and slow down the neutrals at the port,
+  and `InjectorDesign` is both as one problem for beamtracer's searches (current drive per
+  accelerated watt, limits on the shine-through and the duct power). Docs example "Beamline
+  to plasma"; a second chain test joins beamtracer, takeout and freeofcharge.
+- `stray_field_map`: the field of the machine (a `CoilSet`, an equilibrium or any function)
+  on a grid in the beamline's frame, as a `takeout.FieldMap` for beamtracer and picnic;
+  `CoilSet.horizontal_loops` for poloidal-field coils.
+- Beamlets through the deposition: `NeutralBeam.beamlet`, `Deposition.birth_marker`,
+  `wall_hit_marker`, `marker_power` and `beamlet_powers` (what each aperture injects,
+  deposits and shines through).
 - A live demo in the docs (Getting started, "Live demo"): the quickstart's beam deposited and
   slowed down in the reader's browser with Pyodide, with sliders for the beam energy, the
   density, the temperature and the tangency radius; a Pyodide workflow checks that every
@@ -211,6 +224,14 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `NeutralBeam.from_dataset` reads takeout's beam-marker layout (`takeout.beam_markers`, the
+  new `markers` extra), checked on reading; markers in the beamline frame are placed with a
+  `takeout.Placement` (`placement=`, in a parameter file `origin`, `direction`, `up` and
+  `axis_point` of a `markers` beam). The old layout without `Conventions` is no longer read.
+- Beams and depositions carry the mass of their atoms (`NeutralBeam.mass`, `Deposition.mass`,
+  default `mass_number` atomic masses): markers from a beamline model keep the mass they
+  were traced with, so the power at the port is the injected power (0.7 % more for deuterium
+  than with 2 u).
 - `CoilSet.field_at` and `CoilSet.distance_at` run as compiled kernels
   (`freeofcharge.kernels`: `biot_savart_polylines` and `segment_distance`, each with a Pyccel,
   a NumPy and a CUDA version, built with cunumpy's `KernelPackage`). The Pyccel version is

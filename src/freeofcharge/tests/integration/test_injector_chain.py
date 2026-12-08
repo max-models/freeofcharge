@@ -14,8 +14,6 @@ skipped and the beam line takes a fixed divergence.
 
 from __future__ import annotations
 
-from contextlib import contextmanager
-from importlib.metadata import PackageNotFoundError, version
 from importlib.util import find_spec
 
 import numpy as np
@@ -23,6 +21,7 @@ import pytest
 
 import freeofcharge as foc
 from freeofcharge import chain
+from freeofcharge.tests.integration.stages import stage
 
 pytest.importorskip("carafe", reason="the chain needs freeofcharge[chain]")
 
@@ -42,29 +41,6 @@ FIXED_DIVERGENCE = 5.0e-3  # rad, the beam line's divergence without tree-d-3d
 # carafe names species by formula; these are the ones deuterium_source builds
 SOURCE_SPECIES = {"e", "D2", "D", "D2+"}
 SOURCE_VOLUME, SOURCE_WALL_AREA = 0.4, 6.0  # deuterium_source's defaults [m^3, m^2]
-
-
-class StageError(Exception):
-    """A stage of the chain raised; the message names the stage and its package."""
-
-
-def package_version(package: str) -> str:
-    try:
-        return version(package)
-    except PackageNotFoundError:
-        return "not installed"
-
-
-@contextmanager
-def stage(name: str, package: str):
-    """Re-raise any error of the stage with its name, package and version."""
-    try:
-        yield
-    except Exception as error:
-        raise StageError(
-            f"stage {name} ({package} {package_version(package)}) raised "
-            f"{type(error).__name__}: {error}"
-        ) from error
 
 
 # the stages, in the order of the chain; a module fixture that raises fails every test

@@ -105,7 +105,7 @@ import numpy as np
 import xarray as xr
 from maybempi import MPI
 from methodcard import ConvergenceProblem, Rule, method
-from plasmacoll.constants import ATOMIC_MASS, ELECTRON_MASS, ELEMENTARY_CHARGE
+from plasmacoll.constants import ELECTRON_MASS, ELEMENTARY_CHARGE
 from plasmacoll.units import to_unit
 from scipy import constants
 
@@ -1047,7 +1047,7 @@ def slow_down(
         )
     plasma.check_radial_coordinate(surfaces.radial_coordinate)
     n_shells = len(surfaces.rho_edges) - 1
-    mass = deposition.mass_number * ATOMIC_MASS
+    mass = deposition.mass
     births = deposition.births
     # births within half a step outside the last closed surface see its values
     rho = xp.minimum(xp.asarray(deposition.birth_rho), 1.0)

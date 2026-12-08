@@ -34,7 +34,33 @@ assertion starts with the two stages it joins (`carafe -> source: ...`). The
 workflow lists the installed versions and a table of the tests with these messages in the
 run's summary.
 
-Run it locally with
+## The beamline chain
+
+A second module, `test_beamline_chain.py`, runs the stages after the accelerator as
+beamtracer traces them (`freeofcharge.beamline`) and checks the hand-off between
+beamtracer, takeout and freeofcharge, at a small size (12 beamlets of 80 markers; a few
+seconds):
+
+- **The stages run**: the beamline (beamlets, neutralizer, residual-ion dump, duct), the
+  hand-off of the neutrals at the port, the plasma, and the stray field back into the duct.
+- **The interfaces between them**:
+  - the markers at the port in takeout's beam-marker layout (`validate_beam_markers`): the
+    beamline frame, the mass in kg, velocities in m/s, weights in atoms/s that carry the
+    power, the neutrals only, each with the index of its beamlet;
+  - the placement of the beamline in the machine (`takeout.Placement`): the same markers
+    whether beamtracer places them or freeofcharge does, the port at its major radius, the
+    beam flying into the torus;
+  - the stray field as a `takeout.FieldMap` in the beamline's frame, in tesla, read by
+    beamtracer's `FieldRegion`.
+- **The results add up**: the power on the parts of the beamline and at the port equal to
+  the accelerated power, the injected power equal to the power at the port to 1e-12
+  (the markers keep their mass), absorbed plus shine-through equal to injected, and every
+  beamlet's power at the port found again in the deposition.
+
+Its stages continue the numbering (`5 beamline`, `6 hand-off`, `7 plasma`,
+`8 stray field`) and raise the same `StageError`.
+
+Run both locally with
 
 ```bash
 uv run pytest src/freeofcharge/tests/integration -v
@@ -47,7 +73,9 @@ The `Chain Test` workflow (`.github/workflows/chain_test.yml`) runs the test twi
 - **pypi**: the latest PyPI releases of plasmacoll, carafe, simgeometry, cunumpy and
   the others, unpinned (no `uv.lock`, `UV_NO_SOURCES=true`). tree-d-3d has no PyPI release,
   so the slit optics stage is skipped and the beam line takes a fixed divergence of
-  5 mrad. picnic is not part of the chain.
+  5 mrad. beamtracer and takeout have none either, so the beamline chain is skipped.
+  picnic is not part of the chain; its hand-off is tested in picnic
+  (`src/picnic/beamline/tests/test_port_markers.py`).
 - **devel**: the devel branches from `[tool.uv.sources]` at their latest commits
   (`uv sync --extra test --upgrade`).
 

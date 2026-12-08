@@ -30,6 +30,7 @@ from freeofcharge.shine_through import shine_through_loads
 from freeofcharge.slowing_down import SlowingDown, slow_down
 from freeofcharge.stopping import ConstantStopping, StoppingModel, SuzukiStopping
 from freeofcharge.stopping_tables import TabulatedStopping
+from freeofcharge.stray_field import stray_field_map
 from freeofcharge.time_dependent import (
     SlowingDownResponse,
     slowing_down_response,
@@ -107,6 +108,7 @@ __all__ = [
     "run_nbi",
     "shine_through_loads",
     "slow_down",
+    "stray_field_map",
     "slow_down_with_charge_exchange",
     "slowing_down_distribution",
     "slowing_down_response",

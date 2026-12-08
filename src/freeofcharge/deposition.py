@@ -18,6 +18,12 @@ wall there (to within $\Delta s$). Without a wall the line runs to its end.
 
 Charge exchange is part of $\sigma_s$: an ion that becomes a fast neutral
 again counts as stopped, not followed.
+
+Every birth and every wall hit keeps the index of the marker it comes from
+(`Deposition.birth_marker`, `Deposition.wall_hit_marker`), and the markers
+keep the beamlet of the injector's grid they come from, when the beam knows
+it: `Deposition.beamlet_powers` then says how much each beamlet deposits and
+how much of it shines through.
 """
 
 from __future__ import annotations
@@ -31,7 +37,7 @@ import xarray as xr
 from maybempi import MPI
 from methodcard import method
 from plasmacoll import ParticleArrays, make_rng
-from plasmacoll.constants import ELEMENTARY_CHARGE
+from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
 from plasmacoll.units import to_unit
 
 from freeofcharge.beam import NeutralBeam
@@ -51,8 +57,8 @@ __all__ = ["Deposition", "deposit"]
 class Deposition:
     """The fast ions born in the plasma and the beam that shines through.
 
-    The profiles and powers are sums over all ranks; the births and wall hits
-    are this rank's.
+    The profiles and powers are sums over all ranks; the births, the wall hits
+    and the per-marker arrays are this rank's.
     """
 
     births: ParticleArrays
@@ -69,6 +75,11 @@ class Deposition:
     wall_hits: ParticleArrays | None
     radial_coordinate: str = "poloidal"
     transmission: object = None
+    mass: float = 0.0
+    birth_marker: object = None
+    wall_hit_marker: object = None
+    marker_power: object = None
+    beamlet: np.ndarray | None = None
     """Birth positions ``(N, 3)``, velocities and weights [ions/s]."""
     r"""$\rho$ of each birth."""
     r"""$v_\parallel / v$ of each birth (positive along $\mathbf{B}$)."""
@@ -80,6 +91,17 @@ class Deposition:
     r"""The flux $\rho$ is the root of, the equilibrium's (`freeofcharge.rho_coordinate`)."""
     r"""$e^{-\tau_\mathrm{total}}$ of each of this rank's markers, in the beam's order:
     the share of its stream that shines through (`freeofcharge.shine_through`)."""
+    """Atom mass [kg], the beam's; the mass number in atomic mass units if 0."""
+    """Index (into this rank's markers, the beam's order) of the marker each birth
+    comes from."""
+    """Index of the marker of each wall hit; None without a wall."""
+    """Injected power of each of this rank's markers [W], in the beam's order."""
+    """Beamlet index of each of this rank's markers; None if the beam has none."""
+
+    def __post_init__(self) -> None:
+        """Fill in the atom mass."""
+        if not self.mass:
+            self.mass = self.mass_number * ATOMIC_MASS
 
     @classmethod
     def combine(cls, depositions: Sequence[Deposition]) -> Deposition:
@@ -97,6 +119,8 @@ class Deposition:
                 raise ValueError("the depositions have different shells")
             if other.mass_number != first.mass_number:
                 raise ValueError("the depositions are of different isotopes")
+            if not np.isclose(other.mass, first.mass, rtol=1.0e-9, atol=0.0):
+                raise ValueError("the depositions are of different atom masses")
             if other.radial_coordinate != first.radial_coordinate:
                 raise ValueError("the depositions have different radial coordinates")
 
@@ -109,6 +133,25 @@ class Deposition:
 
         hits = [d.wall_hits for d in depositions if d.wall_hits is not None]
         transmissions = [d.transmission for d in depositions]
+
+        def per_marker(name: str, offsets: np.ndarray | None = None):
+            """Join a per-marker array; None unless every deposition has it."""
+            parts = [getattr(d, name) for d in depositions]
+            if any(part is None for part in parts):
+                return None
+            parts = [np.asarray(xp.to_numpy(part)) for part in parts]
+            if offsets is not None:
+                parts = [
+                    part + shift for part, shift in zip(parts, offsets, strict=True)
+                ]
+            return np.concatenate(parts)
+
+        # the marker indices of each deposition follow those of the ones before it
+        if any(t is None for t in transmissions):
+            offsets = None
+        else:
+            counts = [int(xp.asarray(t).shape[0]) for t in transmissions]
+            offsets = np.concatenate([[0], np.cumsum(counts)[:-1]]).astype(np.int64)
         return cls(
             births=join([d.births for d in depositions]),
             birth_rho=xp.concatenate([xp.asarray(d.birth_rho) for d in depositions]),
@@ -130,6 +173,62 @@ class Deposition:
             transmission=None
             if any(t is None for t in transmissions)
             else xp.concatenate([xp.asarray(t) for t in transmissions]),
+            mass=first.mass,
+            birth_marker=None
+            if offsets is None
+            else per_marker("birth_marker", offsets),
+            wall_hit_marker=None
+            if offsets is None or len(hits) != len(depositions)
+            else per_marker("wall_hit_marker", offsets),
+            marker_power=per_marker("marker_power"),
+            beamlet=per_marker("beamlet"),
+        )
+
+    @method(
+        equations={
+            "injected": r"P_b = \sum_{p \in b} w_p E_p",
+            "shine_through": r"P_b^\mathrm{shine} = \sum_{p \in b} w_p E_p\, e^{-\tau_p}, \qquad P_b^\mathrm{abs} = P_b - P_b^\mathrm{shine}",
+        },
+        assumptions=(
+            r"$b$ the beamlet index the beamline gave each marker $p$; summed over the ranks of `comm`",
+        ),
+    )
+    def beamlet_powers(self, comm: MPI.Comm | None = None) -> xr.Dataset:
+        """Return the power each beamlet injects, deposits and shines through.
+
+        Over ``beamlet`` (the indices the beam's markers carry, e.g. the apertures
+        of beamtracer's ``ApertureGrid``): ``injected_power``, ``absorbed_power``
+        and ``shine_through_power`` [W] and the ``shine_through_fraction``, summed
+        over the ranks of ``comm``. Raises if the beam had no beamlet indices.
+        """
+        if self.beamlet is None or self.marker_power is None:
+            raise ValueError("the beam's markers carry no beamlet index")
+        beamlet = np.asarray(self.beamlet, dtype=np.int64)
+        power = np.asarray(xp.to_numpy(self.marker_power), dtype=float)
+        shine = power * np.asarray(xp.to_numpy(self.transmission), dtype=float)
+        count = int(beamlet.max()) + 1 if beamlet.size else 0
+        if comm is not None:
+            count = comm.allreduce(count, op=MPI.MAX)
+        sums = np.stack(
+            [
+                np.bincount(beamlet, weights=power, minlength=count),
+                np.bincount(beamlet, weights=shine, minlength=count),
+            ]
+        )
+        if comm is not None:
+            sums = comm.allreduce(sums)
+        injected, through = sums
+        with np.errstate(divide="ignore", invalid="ignore"):
+            fraction = np.where(injected > 0.0, through / injected, 0.0)
+        watts = {"units": "W"}
+        return xr.Dataset(
+            {
+                "injected_power": ("beamlet", injected, watts),
+                "absorbed_power": ("beamlet", injected - through, watts),
+                "shine_through_power": ("beamlet", through, watts),
+                "shine_through_fraction": ("beamlet", fraction, {"units": "1"}),
+            },
+            coords={"beamlet": np.arange(count)},
         )
 
     @property
@@ -318,13 +417,16 @@ def deposit(
     rng = make_rng(seed, rank)
 
     energies = beam.energies
-    energy_per_amu = energies / beam.mass_number
+    # the energy of one atomic mass unit at the atoms' speed, whatever their mass
+    energy_per_amu = energies * (ATOMIC_MASS / beam.mass)
 
     tallies = xp.zeros((n_shells, 2))
     totals = xp.zeros(2)  # absorbed and shine-through power [W]
     birth_parts: list[tuple] = []
     hit_parts: list[tuple] = []
     transmission_parts: list = []
+    birth_markers: list = []
+    hit_markers: list = []
 
     for start in range(0, beam.size, chunk):
         sl = slice(start, min(start + chunk, beam.size))
@@ -408,6 +510,7 @@ def deposit(
                     (weight * (1.0 - stopped))[hits],
                 )
             )
+            hit_markers.append(start + xp.to_numpy(hits))
 
         absorbing = xp.nonzero(tau_total > 0.0)[0]
         if births_per_marker > 0 and int(absorbing.shape[0]) > 0:
@@ -430,6 +533,7 @@ def deposit(
                         weight[absorbing] * stopped[absorbing] / births_per_marker,
                     )
                 )
+                birth_markers.append(start + xp.to_numpy(absorbing))
 
     allreduce(tallies, comm)
     allreduce(totals, comm)
@@ -441,6 +545,11 @@ def deposit(
         return ParticleArrays(
             *(xp.concatenate([p[i] for p in parts]) for i in range(3))
         )
+
+    def marker_index(parts: list) -> np.ndarray:
+        if not parts:
+            return np.zeros(0, dtype=np.int64)
+        return np.concatenate([np.asarray(p, dtype=np.int64) for p in parts])
 
     births = join(birth_parts)
     positions = births.positions
@@ -471,4 +580,9 @@ def deposit(
         transmission=xp.concatenate(transmission_parts)
         if transmission_parts
         else xp.zeros(0),
+        mass=beam.mass,
+        birth_marker=marker_index(birth_markers),
+        wall_hit_marker=marker_index(hit_markers) if equilibrium.has_wall else None,
+        marker_power=beam.markers.weights * energies * ELEMENTARY_CHARGE,
+        beamlet=beam.beamlet,
     )

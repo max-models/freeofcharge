@@ -51,12 +51,18 @@ optional-dependencies.docs = [
 ]
 optional-dependencies.chain = [
   "tree-d-3d @ git+https://github.com/max-models/tree-d-3d@devel",
+  # the beamline from the grid to the port (freeofcharge.beamline)
+  "beamtracer>=0.1.0",
+  "freeofcharge[markers]",
   "plasma-carafe>=0.1.0",
 ]
 optional-dependencies.coils = [ "plasma-plots>=0.2.3" ]
 optional-dependencies.cr = [ "opencr" ]
 optional-dependencies.desc = [ "desc-opt>=0.17" ]
 optional-dependencies.gvec = [ "gvec>=1.5" ]
+# the beam markers a beamline model hands on (NeutralBeam.from_dataset) and field maps
+# (stray_field_map): takeout's layouts; no PyPI release yet
+optional-dependencies.markers = [ "takeout>=0.1.0" ]
 optional-dependencies.struphy = [ "struphy>=3.6" ]
 optional-dependencies.vmec = [ "vmecpp>=0.9" ]
 optional-dependencies.test = [
@@ -92,12 +98,14 @@ conflicts = [
 [tool.uv.sources]
 # one entry per max-models package in [project], spelled exactly like this in every repo:
 opencr = { git = "https://github.com/max-models/opencr", branch = "devel" }
+beamtracer = { git = "https://github.com/max-models/beamtracer", branch = "devel" }
 cunumpy = { git = "https://github.com/max-models/cunumpy", branch = "devel" }
 maybempi = { git = "https://github.com/max-models/maybempi", branch = "devel" }
 methodcard = { git = "https://github.com/max-models/methodcard", branch = "devel" }
 plasma-plots = { git = "https://github.com/max-models/plasma-plots", branch = "devel" }
 plasmacoll = { git = "https://github.com/max-models/plasmacoll", branch = "devel" }
 simgeometry = { git = "https://github.com/max-models/simgeometry", branch = "devel" }
+takeout = { git = "https://github.com/max-models/takeout", branch = "devel" }
 plasma-carafe = { git = "https://github.com/max-models/carafe", branch = "devel" }
 
 [tool.ruff]

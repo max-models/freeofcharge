@@ -35,6 +35,8 @@ export default defineDocs({
 			'freeofcharge.orbits': 'Orbits',
 			'freeofcharge.shine_through': 'Shine-through loads',
 			'freeofcharge.chain': 'Injector chain',
+			'freeofcharge.beamline': 'Beamline',
+			'freeofcharge.stray_field': 'Stray field',
 			'freeofcharge.transport_geometry': 'Transport geometry',
 		},
 	},

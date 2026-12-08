@@ -4,7 +4,10 @@ A marker is a stream of atoms: a position and a velocity (Cartesian, $z$
 vertical) and a weight in atoms per second, held in a
 `plasmacoll.ParticleArrays`. With MPI every rank holds its own share of
 the markers. `NeutralBeam.from_dataset` takes the markers a beamline
-model hands on, e.g. beamtracer's at the port.
+model hands on in takeout's beam-marker layout (`takeout.beam_markers`):
+beamtracer's rays or picnic's tracked markers at the port, with the mass of
+their particles, so that the beam here carries the power handed over, and
+the beamlet each marker comes from.
 
 The physical settings of `tangential_injection` and `NeutralBeam.gaussian`
 take astropy Quantities (``60 * u.keV``), strings such as ``"60 keV"`` or
@@ -15,6 +18,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
 import cunumpy as xp
 import numpy as np
@@ -23,6 +27,25 @@ from methodcard import method
 from plasmacoll import ParticleArrays, make_rng
 from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
 from plasmacoll.units import to_array, to_unit
+
+if TYPE_CHECKING:
+    from takeout import Placement
+
+
+def takeout_module() -> Any:
+    """Return takeout, the owner of the beam-marker layout and the field maps.
+
+    Loaded on first use: the hand-off with a beamline model is the optional extra
+    ``markers``.
+    """
+    try:
+        import takeout
+    except ImportError as error:  # pragma: no cover - depends on the extra
+        raise ImportError(
+            "beam markers and field maps need takeout: pip install freeofcharge[markers]"
+        ) from error
+    return takeout
+
 
 __all__ = ["NeutralBeam", "tangential_injection"]
 
@@ -72,12 +95,23 @@ class NeutralBeam:
 
     markers: ParticleArrays
     mass_number: int
+    mass: float = 0.0
+    beamlet: np.ndarray | None = None
     """Atomic mass number of the beam atoms (1 H, 2 D, 3 T)."""
+    """Atom mass [kg]; the mass number in atomic mass units if 0. Markers from a
+    beamline model bring their own (2.014 u for D), which sets their energy."""
+    """Index of the beamlet (the aperture of the injector's grid) each of this
+    rank's markers comes from, ``(N,)``; None if the beam does not know."""
 
-    @property
-    def mass(self) -> float:
-        """Return the atom mass [kg]."""
-        return self.mass_number * ATOMIC_MASS
+    def __post_init__(self) -> None:
+        """Fill in the mass and check the beamlet indices."""
+        if not self.mass:
+            self.mass = self.mass_number * ATOMIC_MASS
+        self.mass = float(self.mass)
+        if self.beamlet is not None:
+            self.beamlet = np.asarray(self.beamlet, dtype=np.int64).reshape(-1)
+            if self.beamlet.shape[0] != self.size:
+                raise ValueError("beamlet needs one index per marker")
 
     @property
     def size(self) -> int:
@@ -106,10 +140,17 @@ class NeutralBeam:
 
     @classmethod
     def concatenate(cls, beams: Sequence[NeutralBeam]) -> NeutralBeam:
-        """Join beams of one isotope (e.g. energy components)."""
+        """Join beams of one isotope (e.g. energy components).
+
+        The beamlet indices are kept when every beam has them.
+        """
         mass_numbers = {beam.mass_number for beam in beams}
         if len(mass_numbers) != 1:
             raise ValueError(f"beams of different isotopes: {sorted(mass_numbers)}")
+        masses = [beam.mass for beam in beams]
+        if not np.allclose(masses, masses[0], rtol=1.0e-9, atol=0.0):
+            raise ValueError(f"beams of different atom masses: {sorted(masses)}")
+        beamlets = [beam.beamlet for beam in beams]
         return cls(
             ParticleArrays(
                 xp.concatenate([b.markers.positions for b in beams]),
@@ -117,6 +158,8 @@ class NeutralBeam:
                 xp.concatenate([b.markers.weights for b in beams]),
             ),
             mass_numbers.pop(),
+            masses[0],
+            None if any(b is None for b in beamlets) else np.concatenate(beamlets),  # type: ignore[arg-type]
         )
 
     @classmethod
@@ -127,7 +170,7 @@ class NeutralBeam:
             "weight": r"w = \frac{P}{E e N}",
         },
         assumptions=(
-            r"mono-energetic; $N_{1,2}$ standard normal, $\theta_{h,v}$ Gaussian with the core or (for `halo_fraction`) the halo divergence",
+            r"mono-energetic, atoms of `mass` (the mass number in atomic mass units by default); $N_{1,2}$ standard normal, $\theta_{h,v}$ Gaussian with the core or (for `halo_fraction`) the halo divergence",
             r"the weights sum to the power $P$ over all ranks",
         ),
     )
@@ -139,6 +182,7 @@ class NeutralBeam:
         power: float,
         *,
         mass_number: int = 2,
+        mass: float | None = None,
         width: float | tuple[float, float] = 0.0,
         divergence: float | tuple[float, float] = 0.0,
         halo_fraction: float = 0.0,
@@ -168,6 +212,8 @@ class NeutralBeam:
             energy: Atom energy [eV].
             power: Beam power [W].
             mass_number: Isotope.
+            mass: Atom mass [kg] (or a quantity); ``mass_number`` atomic mass
+                units if None.
             width: Source half-width (standard deviation) [m].
             divergence: Core divergence (standard deviation) [rad].
             halo_fraction: Share of markers in the halo.
@@ -182,6 +228,8 @@ class NeutralBeam:
         width = to_unit(width, "m", "width")
         divergence = to_unit(divergence, "rad", "divergence")
         halo_divergence = to_unit(halo_divergence, "rad", "halo_divergence")
+        mass = to_unit(mass, "kg", "mass")
+        mass = mass_number * ATOMIC_MASS if mass is None else float(mass)
         rank, size = (0, 1) if comm is None else (comm.Get_rank(), comm.Get_size())
         local = markers // size + (1 if rank < markers % size else 0)
         rng = make_rng(seed, rank)
@@ -220,48 +268,74 @@ class NeutralBeam:
             + (width_h * normal[:, 2])[:, None] * horizontal_x[None, :]
             + (width_v * normal[:, 3])[:, None] * vertical_x[None, :]
         )
-        speed = np.sqrt(2.0 * energy * ELEMENTARY_CHARGE / (mass_number * ATOMIC_MASS))
+        speed = np.sqrt(2.0 * energy * ELEMENTARY_CHARGE / mass)
         rate = power / (energy * ELEMENTARY_CHARGE) / markers
         return cls(
             ParticleArrays(positions, speed * directions, xp.full(local, rate)),
             mass_number,
+            mass,
         )
 
     @classmethod
+    @method(
+        equations={
+            "power": r"P = \sum_p w_p\, \tfrac12 m |\mathbf{v}_p|^2, \qquad m \text{ the dataset's } \texttt{mass}",
+            "placed": r"\mathbf{x}' = \mathbf{o} + R\,(\mathbf{x} - x_0\hat{\mathbf{e}}_x), \qquad \mathbf{v}' = R\,\mathbf{v} \quad \text{(`takeout.Placement`)}",
+        },
+        assumptions=(
+            r"only the neutrals (state `0`) are taken; the atoms keep the mass of the dataset, so the beam carries the power handed over",
+            r"energies are classical; markers written with the relativistic energy lose $\tfrac34 v^2/c^2$ of their power (0.08 % for 1 MeV D)",
+        ),
+    )
     def from_dataset(
         cls,
         dataset,
         *,
+        placement: Placement | None = None,
         mass_number: int | None = None,
         comm: MPI.Comm | None = None,
     ) -> NeutralBeam:
         """Return the neutral markers of a dataset, e.g. a beamline's at its port.
 
-        The dataset holds ``position`` and ``velocity`` over ``(component, marker)``
-        and ``weight`` [atoms/s] over ``marker``, as beamtracer writes them
-        (``beamtracer.beamline.Markers.to_dataset``); with a ``state``, only the
-        neutrals (``"0"``) are taken. ``mass_number`` defaults to the ``mass``
-        attribute in atomic masses. The markers are split between the ranks of
-        ``comm``.
+        The dataset follows takeout's beam-marker layout (`takeout.beam_markers`,
+        checked here): ``position`` and ``velocity`` over ``(component, marker)``,
+        ``weight`` [atoms/s] and ``state`` over ``marker``, and the particle
+        ``mass`` [kg] as an attribute, as beamtracer
+        (``beamtracer.beamline.Markers.to_dataset``) and picnic
+        (``WholeBeamResult.port_markers``) write them. Only the neutrals (``"0"``)
+        are taken; they keep the dataset's mass and, if it has them, the
+        ``beamlet`` indices. Markers in the frame of the machine are taken as they
+        are; markers in the beamline frame need the ``placement`` of the beamline
+        in the machine. ``mass_number`` defaults to the mass in atomic masses,
+        rounded. The markers are split between the ranks of ``comm``.
         """
-        keep = np.ones(dataset.sizes["marker"], dtype=bool)
-        if "state" in dataset:
-            keep &= np.asarray(dataset["state"].values).astype(str) == "0"
+        takeout_module().check_beam_markers(dataset)
+        frame = dataset.attrs["frame"]
+        if frame == "beamline" and placement is None:
+            raise ValueError(
+                "the markers are in the beamline frame: give the placement of the "
+                "beamline in the machine"
+            )
+        if frame == "machine" and placement is not None:
+            raise ValueError("the markers are already placed in the machine frame")
+        mass = float(dataset.attrs["mass"])
         if mass_number is None:
-            if "mass" not in dataset.attrs:
-                raise ValueError("the dataset has no mass; give the mass_number")
-            mass_number = round(float(dataset.attrs["mass"]) / ATOMIC_MASS)
-        index = np.flatnonzero(keep)
+            mass_number = round(mass / ATOMIC_MASS)
+        index = np.flatnonzero(np.asarray(dataset["state"].values).astype(str) == "0")
         if comm is not None:
             index = index[comm.Get_rank() :: comm.Get_size()]
-        positions = dataset["position"].transpose("marker", "component").values[index]
-        velocities = dataset["velocity"].transpose("marker", "component").values[index]
-        weights = dataset["weight"].values[index]
+        positions = dataset["position"].values[:, index]
+        velocities = dataset["velocity"].values[:, index]
+        if placement is not None:
+            positions = placement.points_to_machine(positions)
+            velocities = placement.vectors_to_machine(velocities)
         return cls(
             ParticleArrays(
-                xp.asarray(positions, dtype=float),
-                xp.asarray(velocities, dtype=float),
-                xp.asarray(weights, dtype=float),
+                xp.asarray(positions.T, dtype=float),
+                xp.asarray(velocities.T, dtype=float),
+                xp.asarray(dataset["weight"].values[index], dtype=float),
             ),
             int(mass_number),
+            mass,
+            dataset["beamlet"].values[index] if "beamlet" in dataset else None,
         )

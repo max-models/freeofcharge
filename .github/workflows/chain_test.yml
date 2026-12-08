@@ -60,7 +60,7 @@ jobs:
 
       # The latest releases, unpinned: no uv.lock and no [tool.uv.sources]. tree-d-3d has
       # no PyPI release, so the optics stage is skipped and the beam line takes a fixed
-      # divergence.
+      # divergence; neither have beamtracer and takeout, so the beamline chain is skipped.
       - name: Install the latest PyPI releases
         if: matrix.flavour == 'pypi'
         env:
@@ -89,7 +89,7 @@ jobs:
               echo "Triggered by the release of $PACKAGE $VERSION."
             fi
             echo '```'
-            uv pip freeze | grep -E '^(cunumpy|freeofcharge|maybempi|mpiarray|plasmacoll|scope-profiler|simgeometry|tree-d-3d|plasma-carafe)( |=|@)'
+            uv pip freeze | grep -E '^(beamtracer|cunumpy|freeofcharge|maybempi|mpiarray|plasmacoll|scope-profiler|simgeometry|takeout|tree-d-3d|plasma-carafe)( |=|@)'
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 

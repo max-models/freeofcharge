@@ -44,6 +44,7 @@ class _Births:
         self.birth_rho = np.broadcast_to(np.asarray(rho, dtype=float), (n,))
         self.birth_pitch = np.broadcast_to(np.asarray(pitch, dtype=float), (n,))
         self.mass_number = mass_number
+        self.mass = mass_number * 1.66053906660e-27
         self.rho_edges = np.asarray(rho_edges, dtype=float)
 
 
