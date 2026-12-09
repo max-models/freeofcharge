@@ -7,6 +7,14 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Source to plasma in one process: `Beamline(optics=...)` makes every beamlet of the grid
+  from the negative ions of a beamlet beamtracer traces through the extraction
+  (`NegativeIonBeamlet`), accelerated to the beamline's energy; `Beamline(neutralizer=...)`
+  splits the beam in the exit fractions of a traced neutralizer channel
+  (`TracedNeutralizer`), its wall losses a new `"neutralizer"` part of the power balance;
+  `Beamline.beamlet` and `beamlets`, `BeamlineResult.beamlet_divergence`; with a traced
+  beamlet the accelerator's settings are parameters of `InjectorDesign`
+  (`InjectorDesign.parameters`). Docs example "Source to plasma".
 - `Deposition.births_dataset`: the fast ions in takeout's beam-marker layout (machine
   frame, state `+`, with their `rho`, `pitch` and beamlet), the hand-off to an orbit or
   hybrid code such as PolarPIC; their power is the absorbed power. In the "Beamline to

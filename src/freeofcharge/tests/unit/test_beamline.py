@@ -54,11 +54,14 @@ def test_the_power_of_the_beamline_adds_up(traced):
     )
     assert float(summary.power_in) == pytest.approx(line.power, rel=1e-12)
     assert list(summary.part.values) == [
+        "neutralizer",
         "dump",
         "duct",
         "duct, reionized",
         "ions passing",
     ]
+    assert traced.power_on("neutralizer") == pytest.approx(0.0, abs=1e-6 * line.power)
+    assert traced.beamlet_divergence == pytest.approx(line.divergence, rel=0.2)
     # the dump takes nearly all the ions, the port gets most of the neutrals
     ions = (1.0 - traced.charge_fractions[1]) * line.power
     assert traced.power_on("dump") > 0.95 * ions
@@ -222,3 +225,91 @@ def test_the_design_problem_runs_in_beamtracers_search(tokamak):
         {"tangency_radius": (3.0, 6.0)}, constraints=("duct",)
     )
     assert not strict.evaluate({"tangency_radius": 5.0}).feasible
+
+
+@pytest.fixture(scope="module")
+def optics():
+    from beamtracer.optimization.beamlet import COARSE, NegativeIonBeamlet
+
+    return NegativeIonBeamlet(**COARSE)
+
+
+def test_a_traced_beamlet_is_accelerated_to_the_beamlines_energy(optics):
+    line = Beamline(**SMALL, optics=optics)
+    beamlet = line.beamlet()
+    assert len(beamlet) >= line.markers
+    assert np.all(beamlet.state == 0) and np.all(beamlet.position[0] == 0.0)
+    speed = np.linalg.norm(beamlet.velocity, axis=0)
+    assert speed == pytest.approx(line.speed, rel=1e-12)
+    assert beamlet.total_power == pytest.approx(line.power / 6, rel=1e-12)
+    # the slopes of the trace, shrunk by the acceleration from its energy to 1 MeV
+    model = optics.solve()
+    moments = model.beam_moments(optics.exit_plane, "H-")
+    shrink = np.sqrt(moments.mean_energy / line.energy)
+
+    def rms(markers):
+        slope = markers.velocity[1] / markers.velocity[0]
+        return np.sqrt(np.average(slope**2, weights=markers.power))
+
+    many = replace(line, markers=4000).beamlet()
+    assert rms(many) == pytest.approx(moments.rms_angle * shrink, rel=0.05)
+    assert line.trace().beamlet_divergence == pytest.approx(rms(beamlet), rel=0.05)
+    with pytest.raises(ValueError, match="is not traced"):
+        Beamline(**SMALL, optics=optics, optics_species="D-").beamlet()
+
+
+def test_a_traced_neutralizer_sets_the_charge_states():
+    from beamtracer.neutralizer import TracedNeutralizer
+
+    exits = {"-": 0.2, "0": 0.55, "+": 0.15}
+    channel = TracedNeutralizer(
+        exit_fractions=exits,
+        transmission=0.9,
+        path_fractions=np.zeros(3),
+        neutral_divergence=0.0,
+        plasma=None,
+        model=None,
+        axis=None,
+        iterations=1,
+        converged=True,
+    )
+    line = Beamline(**SMALL, neutralizer=channel)
+    assert line.charge_fractions == pytest.approx([0.2, 0.55, 0.15])
+    traced = line.trace()
+    summary = traced.summary
+    assert float(summary.power_in) == pytest.approx(line.power, rel=1e-12)
+    assert traced.power_on("neutralizer") == pytest.approx(0.1 * line.power)
+    total = float(summary.power_port + summary.power_on.sum())
+    assert total == pytest.approx(
+        float(summary.power_in + summary.power_work), rel=1e-9
+    )
+    assert line.beam().total_power == pytest.approx(0.9 * line.power)
+    with pytest.raises(ValueError, match="not in"):
+        Beamline(**SMALL, neutralizer=replace(channel, exit_fractions={"H": 1.0}))
+
+
+def test_the_accelerator_is_part_of_the_design(optics, tokamak):
+    from beamtracer.optimization.beamlet import PARAMETERS as ACCELERATOR
+
+    equilibrium, plasma = tokamak
+    design = InjectorDesign(
+        Beamline(**SMALL, optics=optics),
+        equilibrium,
+        plasma,
+        port_radius=9.0,
+        tangency_radius=5.3,
+        rho_edges=np.linspace(0, 1, 11),
+        step=0.05,
+    )
+    assert set(design.parameters) == set(PARAMETERS) | set(ACCELERATOR)
+    changed = design.at({"extraction_voltage": 6e3, "energy": 0.8e6})
+    assert changed.beamline.optics.extraction_voltage == 6e3
+    assert changed.beamline.energy == 0.8e6
+    with pytest.raises(ValueError, match="not parameters"):
+        replace(design, beamline=Beamline(**SMALL)).at({"extraction_voltage": 6e3})
+    # from the extraction to the driven current in one call
+    problem = design.problem({"extraction_voltage": (4e3, 9e3)})
+    evaluation = problem.evaluate({"extraction_voltage": 8e3})
+    assert evaluation.ok
+    assert evaluation.diagnostics["driven_current"] > 0.0
+    assert 0.0 < evaluation.diagnostics["beamlet_divergence"] < 5e-3

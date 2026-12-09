@@ -5,9 +5,13 @@ extraction optics and closed forms of the neutralizer and the duct), with the
 beamline as beamtracer traces it (``pip install 'freeofcharge[chain]'``):
 
 1. `Beamline.trace`: the beam leaves the grounded grid as beamlets, one per aperture
-   and aimed at a focus (``beamtracer.beamline.ApertureGrid``); a gas neutralizer
-   splits each marker into its charge states (`plasmacoll.charge_state_fractions`,
-   without sampling noise); the plates of an electrostatic residual-ion dump deflect
+   and aimed at a focus (``beamtracer.beamline.ApertureGrid``): Gaussian ones, or
+   the negative ions of a beamlet beamtracer traces through the extraction and the
+   first acceleration gap (``beamtracer.optimization.beamlet.NegativeIonBeamlet``,
+   `Beamline.optics`); a gas neutralizer splits each marker into its charge states
+   (`plasmacoll.charge_state_fractions`, without sampling noise), or in the shares
+   a traced channel lets through (``beamtracer.neutralizer.TracedNeutralizer``,
+   `Beamline.neutralizer`); the plates of an electrostatic residual-ion dump deflect
    the ions out of the beam (a Boris push, ``FieldRegion``); the neutrals fly on
    straight lines through the duct to the port, scraped by its walls and reionized
    by its gas (``Duct``); with a stray field (`freeofcharge.stray_field_map`) the
@@ -19,7 +23,9 @@ beamline as beamtracer traces it (``pip install 'freeofcharge[chain]'``):
 3. `InjectorDesign`: 1 and 2 as one evaluation of a design for beamtracer's searches
    (``beamtracer.optimization.optimize`` and ``scan``): the current driven per
    watt of accelerated beam, under limits on the shine-through and on the power
-   the duct takes.
+   the duct takes. With a traced beamlet the accelerator's settings are parameters
+   too, so one search runs from the extraction to the driven current, every
+   hand-off in memory.
 
 The beam's marker handoff is takeout's beam-marker layout, the one beamtracer's own
 tracing and picnic's tracked markers write, so a beamline traced by either, or
@@ -48,7 +54,9 @@ from freeofcharge.slowing_down import SlowingDown, slow_down
 
 if TYPE_CHECKING:
     from beamtracer.beamline import Markers
+    from beamtracer.neutralizer import TracedNeutralizer
     from beamtracer.optimization import Design, Evaluation, Problem
+    from beamtracer.optimization.beamlet import NegativeIonBeamlet
     from takeout import FieldMap, Placement
 
 __all__ = [
@@ -59,6 +67,9 @@ __all__ = [
     "inject",
     "inject_markers",
 ]
+
+#: The charge states of the beam, in the order of `Beamline.charge_fractions`.
+STATES = ("-", "0", "+")
 
 #: The units of the parameters an `InjectorDesign` can vary.
 PARAMETERS = {
@@ -76,17 +87,45 @@ PARAMETERS = {
 }
 
 
+def _shared(markers: Markers, share: float, state: int) -> Markers:
+    """The markers with a share of their power, all in one charge state."""
+    from beamtracer.beamline import Markers
+
+    return Markers(
+        markers.position,
+        markers.velocity,
+        markers.power * share,
+        np.full(len(markers), state),
+        markers.states,
+        markers.beamlet,
+    )
+
+
+def _divergence(beam: Markers) -> float:
+    """The power-weighted rms slope in y about each beamlet's mean [rad]."""
+    slope = beam.velocity[1] / beam.velocity[0]
+    index = np.zeros(len(beam), dtype=int) if beam.beamlet is None else beam.beamlet
+    weight = np.bincount(index, beam.power)
+    mean = np.bincount(index, beam.power * slope) / weight
+    spread = beam.power * (slope - mean[index]) ** 2
+    return float(np.sqrt(spread.sum() / beam.power.sum()))
+
+
 @dataclass(frozen=True)
 @method(
     equations={
         "beamlet": r"P_\mathrm{beamlet} = \frac{I E}{N_\mathrm{rows} N_\mathrm{columns}}, \qquad v = \sqrt{\frac{2 e E}{m}}",
+        "accelerated": r"y' = y'_\mathrm{traced} \sqrt{\frac{E_\mathrm{traced}}{E}}, \quad z' = z'_\mathrm{traced} \sqrt{\frac{E_\mathrm{traced}}{E}}",
         "states": r"P_s = F_s(\pi)\, P, \qquad \frac{dF_i}{d\pi} = \sum_{j \ne i} \left(\sigma_{ji} F_j - \sigma_{ij} F_i\right), \quad F_-(0) = 1",
+        "traced_states": r"P_s = F_s^\mathrm{exit} P, \qquad P_\mathrm{neutralizer} = \Bigl(1 - \sum_s F_s^\mathrm{exit}\Bigr) P",
         "dump": r"\mathbf{E} = \frac{V_\mathrm{dump}}{g}\, \hat{\mathbf{y}} \quad \text{between the plates at } y = \pm g/2",
-        "balance": r"P_\mathrm{port} + P_\mathrm{dump} + P_\mathrm{duct} + P_\mathrm{reionized} = I E + W_\mathrm{dump}",
+        "balance": r"P_\mathrm{port} + P_\mathrm{neutralizer} + P_\mathrm{dump} + P_\mathrm{duct} + P_\mathrm{reionized} = I E + W_\mathrm{dump}",
     },
     assumptions=(
         r"Gaussian beamlets of one divergence and width, copied to every aperture of a regular grid and aimed at the focus (`beamtracer.beamline.ApertureGrid`); no beamlet-beamlet space charge",
+        r"a traced beamlet (`optics`): the negative ions at the exit plane of beamtracer's 2D trace, rings copied to random azimuths, then accelerated along the axis to $E$ without lenses, so their transverse energy is kept and the slopes shrink as $\sqrt{E_\mathrm{traced}/E}$; its shape only: the current and the energy are the beamline's",
         r"a thin neutralizer at the grid: every marker is split into its three charge states with the fractions at the line density $\pi$, without sampling noise; the placeholder cross sections of `freeofcharge.chain.GAS_NEUTRALIZER` by default",
+        r"a traced neutralizer (`neutralizer`): its exit fractions per incoming particle in place of $F_s(\pi)$, the rest on its walls; the divergence it adds to the neutrals is left out",
         r"the neutrals fly on straight lines; the dump plates and the four duct walls stop what reaches them; the duct gas reionizes with $\sigma(0 \to +)$ of the same cross sections",
         r"reionized ions stop where they are born without a stray field; with one they are pushed through it to the duct walls or the port, where they are lost to the plasma",
     ),
@@ -124,6 +163,9 @@ class Beamline:
     markers: int = 200
     step: float = unit_field("m", 5.0e-3)
     seed: int = 0
+    optics: NegativeIonBeamlet | None = None
+    optics_species: str = "H-"
+    neutralizer: TracedNeutralizer | None = None
     """Energy of the beam particles [eV]."""
     r"""$\mathrm{D^-}$ current leaving the accelerator [A]."""
     """Mass of a beam particle [kg]."""
@@ -147,6 +189,12 @@ class Beamline:
     """Markers per beamlet (before the split into charge states)."""
     """Path length per step of the pushes through the dump and the stray field [m]."""
     """Seed of the beamlet's markers and of the reionization."""
+    """A beamlet beamtracer traces from the source plasma through the extraction
+    (``beamtracer.optimization.beamlet.NegativeIonBeamlet``): its negative ions in
+    place of the Gaussian beamlet, which ``divergence`` and ``beamlet_width`` set."""
+    """The species of ``optics`` that makes the beamlet."""
+    """A traced neutralizer channel (``beamtracer.neutralizer.TracedNeutralizer``): its
+    exit fractions in place of ``line_density`` and ``cross_sections``."""
 
     def __post_init__(self) -> None:
         """Convert the units and check the geometry."""
@@ -156,6 +204,12 @@ class Beamline:
             raise ValueError("need 0 < dump_start < dump_end < port")
         if self.rows < 1 or self.columns < 1 or self.markers < 1:
             raise ValueError("rows, columns and markers must be at least 1")
+        if self.neutralizer is not None:
+            unknown = set(self.neutralizer.exit_fractions) - set(STATES)
+            if unknown:
+                raise ValueError(
+                    f"neutralizer: states {sorted(unknown)} not in {STATES}"
+                )
 
     @property
     def power(self) -> float:
@@ -169,12 +223,94 @@ class Beamline:
 
     @property
     def charge_fractions(self) -> np.ndarray:
-        r"""Return the shares of $\mathrm{D^-}$, $\mathrm{D^0}$ and $\mathrm{D^+}$ after the neutralizer."""
+        r"""Return the shares of $\mathrm{D^-}$, $\mathrm{D^0}$ and $\mathrm{D^+}$ after the neutralizer.
+
+        Per incoming particle: with a traced ``neutralizer`` they add up to its
+        transmission, the rest is lost on its walls.
+        """
+        if self.neutralizer is not None:
+            exit = self.neutralizer.exit_fractions
+            return np.array([float(exit.get(state, 0.0)) for state in STATES])
         from plasmacoll import ChargeStateTransitions, charge_state_fractions
 
         transitions = ChargeStateTransitions({"gas": dict(self.cross_sections)})
         path = np.array([0.0, self.line_density])
         return np.asarray(charge_state_fractions(transitions, {"gas": path})[1])
+
+    def beamlet(self) -> Markers:
+        """Return the beamlet of one aperture at the grid: negative ions of the beamline's energy.
+
+        A Gaussian beamlet, or with ``optics`` the traced one: its negative ions at
+        the exit plane, about ``markers`` of them, accelerated to ``energy`` (the
+        slopes shrink as the square root of the energies). beamtracer's ``Markers``
+        at ``x = 0``, carrying the power of one aperture.
+        """
+        from beamtracer.beamline import Markers, beamlet_markers, gaussian_beam
+
+        power = self.power / (self.rows * self.columns)
+        if self.optics is None:
+            return gaussian_beam(
+                self.markers,
+                power=power,
+                speed=self.speed,
+                width=self.beamlet_width,
+                divergence=self.divergence,
+                state="-",
+                seed=self.seed,
+            )
+        model = self.optics.solve()
+        if self.optics_species not in model.species_names:
+            raise ValueError(
+                f"optics_species {self.optics_species!r} is not traced: "
+                f"{list(model.species_names)}"
+            )
+        species = model.species_names.index(self.optics_species)
+        mass = float(model.species_mass[species])
+        hits = model.plane(self.optics.exit_plane)
+
+        def traced(copies: int) -> Markers:
+            return beamlet_markers(
+                hits,
+                mass=mass,
+                cylindrical=True,
+                copies=copies,
+                species=species,
+                state="-",
+                seed=self.seed,
+            )
+
+        rings = len(traced(1))
+        if rings == 0:
+            raise ValueError("no traced negative ions cross the exit plane")
+        markers = traced(-(-self.markers // rings))
+        velocity = markers.velocity
+        energy = 0.5 * mass * np.sum(velocity**2, axis=0)
+        slopes = velocity[1:] / velocity[0]
+        slopes = slopes * np.sqrt(energy / (self.energy * ELEMENTARY_CHARGE))
+        along = self.speed / np.sqrt(1.0 + np.sum(slopes**2, axis=0))
+        position = markers.position.copy()
+        position[0] = 0.0
+        return Markers(
+            position,
+            np.vstack([along, slopes * along]),
+            markers.power * (power / markers.total_power),
+            markers.state,
+            markers.states,
+        )
+
+    def _neutralized(self) -> tuple[Markers, Markers]:
+        """The beam after the neutralizer, and what its walls stopped."""
+        from beamtracer.beamline import Markers
+
+        whole = self.beamlets()
+        fractions = self.charge_fractions
+        parts = [
+            _shared(whole, share, state)
+            for state, share in enumerate(fractions)
+            if share > 0.0
+        ]
+        lost = _shared(whole, max(0.0, 1.0 - float(fractions.sum())), 0)
+        return Markers.concatenate(parts), lost
 
     def beam(self) -> Markers:
         """Return the beam leaving the neutralizer: every beamlet, in three charge states.
@@ -182,38 +318,23 @@ class Beamline:
         beamtracer's ``Markers`` at the grid, each with the index of its beamlet (the
         aperture, row by row).
         """
-        from beamtracer.beamline import ApertureGrid, Markers, gaussian_beam
+        return self._neutralized()[0]
 
-        beamlet = gaussian_beam(
-            self.markers,
-            power=self.power / (self.rows * self.columns),
-            speed=self.speed,
-            width=self.beamlet_width,
-            divergence=self.divergence,
-            state="-",
-            seed=self.seed,
-        )
+    def beamlets(self) -> Markers:
+        """Return every beamlet at the grid, as negative ions before the neutralizer.
+
+        beamtracer's ``Markers``, each with the index of its beamlet (the aperture,
+        row by row).
+        """
+        from beamtracer.beamline import ApertureGrid
+
         grid = ApertureGrid.regular(
             self.rows,
             self.columns,
             self.pitch,
             focal_length=(self.focal_length, self.focal_length),
         )
-        whole = grid.markers(beamlet)
-        parts = []
-        for state, share in enumerate(self.charge_fractions):
-            if share > 0.0:
-                parts.append(
-                    Markers(
-                        whole.position,
-                        whole.velocity,
-                        whole.power * share,
-                        np.full(len(whole), state),
-                        whole.states,
-                        whole.beamlet,
-                    )
-                )
-        return Markers.concatenate(parts)
+        return grid.markers(self.beamlet())
 
     def _walls(self) -> tuple[list, list]:
         """The dump plates and the duct walls, as simgeometry cuboids."""
@@ -259,7 +380,7 @@ class Beamline:
         )
         from plasmacoll import ChargeStateTransitions
 
-        beam = self.beam()
+        beam, lost = self._neutralized()
         plates, duct_walls = self._walls()
         reach = self.duct_half_height + self.rows * self.pitch[1]
         neutral = beam.states.index("0")
@@ -287,6 +408,7 @@ class Beamline:
             seed=self.seed,
         ).trace(scraped.port)
         walls = {
+            "neutralizer": lost,
             "dump": Markers.concatenate([dump.wall, scraped.wall]),
             "duct": duct.wall,
         }
@@ -307,8 +429,12 @@ class Beamline:
             walls["duct, reionized"] = duct.reionized
         # ions that pass the dump or the port leave the beam: lost to the plasma
         walls["ions passing"] = Markers.concatenate(charged)
-        summary = beamline_summary(duct.port, walls, power=beam.total_power, work=work)
-        return BeamlineResult(self, duct.port, summary, self.charge_fractions)
+        summary = beamline_summary(
+            duct.port, walls, power=beam.total_power + lost.total_power, work=work
+        )
+        return BeamlineResult(
+            self, duct.port, summary, self.charge_fractions, _divergence(beam)
+        )
 
     @classmethod
     def parameter_names(cls) -> tuple[str, ...]:
@@ -324,12 +450,14 @@ class BeamlineResult:
     port: Markers
     summary: xr.Dataset
     charge_fractions: np.ndarray
+    beamlet_divergence: float
     """The neutrals through the port (beamtracer's ``Markers``, the beamline frame),
     each with the index of its beamlet."""
     """The power balance (``beamtracer.beamline.beamline_summary``): ``power_in``,
-    ``power_port`` and ``power_on`` over ``part`` (the dump, the duct, the reionized
-    share on the duct, the ions passing) [W]."""
+    ``power_port`` and ``power_on`` over ``part`` (the neutralizer, the dump, the duct,
+    the reionized share on the duct, the ions passing) [W]."""
     r"""Shares of $\mathrm{D^-}$, $\mathrm{D^0}$, $\mathrm{D^+}$ after the neutralizer."""
+    """rms slope of a beamlet about its axis, in $y$, at the grid [rad]."""
 
     @property
     def port_power(self) -> float:
@@ -466,8 +594,11 @@ class InjectorDesign:
     """A beamline and its beam in a plasma, as a design for beamtracer's searches.
 
     The parameters are settings of the `Beamline` (`PARAMETERS`) and the
-    ``tangency_radius`` of the beam axis. ``problem(bounds)`` is the problem of
-    driving the most current per watt of accelerated beam, for
+    ``tangency_radius`` of the beam axis; with a traced beamlet (`Beamline.optics`)
+    also the accelerator's, those of its ``NegativeIonBeamlet``
+    (``beamtracer.optimization.beamlet.PARAMETERS``: the extraction voltage, the
+    aperture radii, the gaps, ...). ``problem(bounds)`` is the problem of driving
+    the most current per watt of accelerated beam, for
     ``beamtracer.optimization.optimize`` or ``scan``.
     """
 
@@ -497,18 +628,31 @@ class InjectorDesign:
             origin, direction, axis_point=self.beamline.port
         )
 
+    @property
+    def parameters(self) -> dict[str, str]:
+        """Return the parameters this design can vary, with their units."""
+        if self.beamline.optics is None:
+            return dict(PARAMETERS)
+        from beamtracer.optimization.beamlet import PARAMETERS as ACCELERATOR
+
+        return {**PARAMETERS, **ACCELERATOR}
+
     def at(self, values: Mapping[str, float] | None = None) -> InjectorDesign:
-        """Return this design with the parameters in ``values`` changed."""
+        """Return this design with the parameters in ``values`` changed.
+
+        Raises `ValueError` for an accelerator that cannot be built.
+        """
         values = dict(values or {})
-        unknown = set(values) - set(PARAMETERS)
+        unknown = set(values) - set(self.parameters)
         if unknown:
             raise ValueError(f"not parameters of the design: {sorted(unknown)}")
         tangency = values.pop("tangency_radius", self.tangency_radius)
-        return replace(
-            self,
-            beamline=replace(self.beamline, **values),
-            tangency_radius=float(tangency),
-        )
+        accelerator = {name: values.pop(name) for name in set(values) - set(PARAMETERS)}
+        beamline = replace(self.beamline, **values)
+        if accelerator:
+            assert beamline.optics is not None  # the names come from its parameters
+            beamline = replace(beamline, optics=beamline.optics.at(accelerator))
+        return replace(self, beamline=beamline, tangency_radius=float(tangency))
 
     def run(self) -> tuple[BeamlineResult, Injection]:
         """Trace the beamline and inject its neutrals."""
@@ -547,6 +691,8 @@ class InjectorDesign:
                 "port_power": result.port_power,
                 "transmission": result.transmission,
                 "neutral_fraction": float(result.charge_fractions[1]),
+                "beamlet_divergence": result.beamlet_divergence,
+                "neutralizer_power": result.power_on("neutralizer"),
                 "dump_power": result.power_on("dump"),
                 "duct_power": duct,
                 "absorbed_power": deposition.absorbed_power,
@@ -559,12 +705,13 @@ class InjectorDesign:
         """Return the design of the parameters in ``bounds`` (``{name: (lower, upper)}``)."""
         from beamtracer.optimization import Design, Parameter
 
-        unknown = set(bounds) - set(PARAMETERS)
+        units = self.parameters
+        unknown = set(bounds) - set(units)
         if unknown:
             raise ValueError(f"not parameters of the design: {sorted(unknown)}")
         return Design(
             tuple(
-                Parameter(name, lower, upper, PARAMETERS[name])
+                Parameter(name, lower, upper, units[name])
                 for name, (lower, upper) in bounds.items()
             ),
             build=self.at,
