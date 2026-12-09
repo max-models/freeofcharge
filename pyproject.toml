@@ -40,7 +40,7 @@ optional-dependencies.dev = [
   "freeofcharge[docs,test]",
 ]
 optional-dependencies.docs = [
-  "freeofcharge[chain,coils,gvec,vmec]",
+  "freeofcharge[chain,coils,cr,gvec,vmec]",
   "griffe",
   "plasma-plots[scene,web]>=0.2.3",
   "ipykernel",
