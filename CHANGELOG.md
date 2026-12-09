@@ -7,6 +7,13 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `Deposition.births_dataset`: the fast ions in takeout's beam-marker layout (machine
+  frame, state `+`, with their `rho`, `pitch` and beamlet), the hand-off to an orbit or
+  hybrid code such as PolarPIC; their power is the absorbed power. In the "Beamline to
+  plasma" example.
+- `NeutralBeam.from_dataset(neutral=...)` and `inject_markers(neutral=...)`: the neutral
+  state to take, e.g. `"H0"` for the full-, half- and third-energy atoms of a positive-ion
+  beam, with that state's mass from takeout's beam markers 2.0 (one mass per state).
 - The beamline stage (`freeofcharge.beamline`, the `chain` extra): `Beamline` traces a
   negative-ion beam from the grounded grid to the port with beamtracer (beamlets aimed at a
   focus, gas neutralizer, electrostatic residual-ion dump, duct with scraping and

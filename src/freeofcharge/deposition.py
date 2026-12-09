@@ -240,6 +240,45 @@ class Deposition:
         r"""Return the deposited power per volume of each shell [$\mathrm{W/m^3}$]."""
         return self.power / surfaces.volume
 
+    @method(
+        equations={
+            "power": r"P_i = w_i\, \tfrac12 m |\mathbf{v}_i|^2, \qquad \sum_i P_i = P_\mathrm{abs}",
+        },
+        assumptions=(
+            r"the fast ions carry the atom's mass and velocity (the electron lost at the ionisation is not counted), as the deposited power does",
+            r"a single state `+`; the frame of the machine, without a placement",
+        ),
+    )
+    def births_dataset(self, source: str = "freeofcharge") -> xr.Dataset:
+        r"""Return this rank's fast ions in takeout's beam-marker layout.
+
+        The births in the machine frame as markers of state ``"+"``: positions,
+        velocities and ions per second, with their ``rho`` and ``pitch``
+        ($v_\parallel / v$, positive along $\mathbf{B}$), and the ``beamlet`` of the
+        marker each comes from if the beam had them. The hand-off to an orbit or
+        hybrid code (PolarPIC's markers); summed over the ranks, the power equals the
+        absorbed power.
+        """
+        from freeofcharge.beam import takeout_module
+
+        births = self.births
+        beamlet = None
+        if self.beamlet is not None and self.birth_marker is not None:
+            beamlet = np.asarray(self.beamlet)[np.asarray(self.birth_marker, int)]
+        return takeout_module().beam_markers(
+            np.asarray(xp.to_numpy(births.positions), dtype=float).T,
+            np.asarray(xp.to_numpy(births.velocities), dtype=float).T,
+            np.asarray(xp.to_numpy(births.weights), dtype=float),
+            mass=self.mass,
+            state="+",
+            states=("+",),
+            beamlet=beamlet,
+            rho=np.asarray(xp.to_numpy(self.birth_rho), dtype=float),
+            pitch=np.asarray(xp.to_numpy(self.birth_pitch), dtype=float),
+            frame="machine",
+            source=f"{source}: births of the deposition ({self.radial_coordinate} rho)",
+        )
+
     def to_dataset(self, surfaces: FluxSurfaces | None = None) -> xr.Dataset:
         """Return the profiles on the shell centres, with densities if ``surfaces``."""
         rho = 0.5 * (self.rho_edges[1:] + self.rho_edges[:-1])

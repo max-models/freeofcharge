@@ -405,6 +405,7 @@ def inject_markers(
     rho_edges=None,
     births_per_marker: int = 1,
     seed: int | None = 0,
+    neutral: str = "0",
     comm: MPI.Comm | None = None,
 ) -> Injection:
     """Deposit and slow down the neutrals a beamline hands on.
@@ -412,9 +413,12 @@ def inject_markers(
     ``markers`` follow takeout's beam-marker layout (`takeout.beam_markers`), from
     beamtracer (``Markers.to_dataset``), picnic (``WholeBeamResult.port_markers``)
     or a file (`takeout.read_beam_markers`); in the beamline frame they need the
-    ``placement``. The other arguments are those of `freeofcharge.deposit`.
+    ``placement``. ``neutral`` names the neutral state (`NeutralBeam.from_dataset`).
+    The other arguments are those of `freeofcharge.deposit`.
     """
-    beam = NeutralBeam.from_dataset(markers, placement=placement, comm=comm)
+    beam = NeutralBeam.from_dataset(
+        markers, placement=placement, neutral=neutral, comm=comm
+    )
     deposition = deposit(
         beam,
         equilibrium,

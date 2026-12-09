@@ -88,7 +88,12 @@ packages.find.where = [ "src" ]
 [tool.uv]
 # struphy 3.6.1 caps cunumpy at 0.7.0 and scope-profiler at 0.7.3, below what the
 # max-models packages need; lifted until a struphy release relaxes them
-override-dependencies = [ "cunumpy>=0.7", "scope-profiler>=0.7.5" ]
+override-dependencies = [
+  "cunumpy>=0.7",
+  "scope-profiler>=0.7.5",
+  # takeout's beam markers 2.0 (takeout#12): back to devel when it is merged
+  "takeout @ git+https://github.com/max-models/takeout@cloud/jolly-carson-h6x5mt",
+]
 # and pins much of its environment (ruff, pytest, trame, vtk): resolved on its own
 conflicts = [
   [ { extra = "struphy" }, { extra = "dev" } ],
@@ -105,7 +110,7 @@ methodcard = { git = "https://github.com/max-models/methodcard", branch = "devel
 plasma-plots = { git = "https://github.com/max-models/plasma-plots", branch = "devel" }
 plasmacoll = { git = "https://github.com/max-models/plasmacoll", branch = "devel" }
 simgeometry = { git = "https://github.com/max-models/simgeometry", branch = "devel" }
-takeout = { git = "https://github.com/max-models/takeout", branch = "devel" }
+takeout = { git = "https://github.com/max-models/takeout", branch = "cloud/jolly-carson-h6x5mt" }
 plasma-carafe = { git = "https://github.com/max-models/carafe", branch = "devel" }
 
 [tool.ruff]
