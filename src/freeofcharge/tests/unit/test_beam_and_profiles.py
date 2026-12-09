@@ -118,6 +118,32 @@ def beamline_dataset(num=6, **kwargs):
     )
 
 
+def test_a_positive_ion_beam_hands_on_its_three_energy_components():
+    """H0 atoms of the full, half and third energy keep their speeds and power."""
+    from takeout import beam_markers
+
+    proton, electron, ev = 1.67262192e-27, 9.1093837e-31, 1.602176634e-19
+    masses = {"H+": proton, "H2+": 2 * proton + electron, "H0": proton + electron}
+    share = np.array([1.0, 0.5, 1.0 / 3.0])
+    speed = np.sqrt(2.0 * 55e3 * ev * share / masses["H0"])
+    data = beam_markers(
+        np.zeros((3, 4)),
+        np.vstack([[*speed, speed[0]], np.zeros((2, 4))]),
+        [3e18, 2e18, 1e18, 5e17],
+        mass=masses,
+        state=["H0", "H0", "H0", "H+"],
+        states=list(masses),
+        energy_component=["full", "half", "third", "full"],
+        frame="machine",
+    )
+    beam = NeutralBeam.from_dataset(data, neutral="H0")
+    assert beam.size == 3 and beam.mass_number == 1
+    assert beam.mass == pytest.approx(proton + electron)
+    power = 0.5 * beam.mass * speed**2 * np.array([3e18, 2e18, 1e18])
+    assert beam.power() == pytest.approx(power.sum(), rel=1e-12)
+    assert beam.power() == pytest.approx(float(data.power[:3].sum()), rel=1e-12)
+
+
 def test_a_beam_from_a_beamline_dataset_keeps_the_neutrals():
     from takeout import Placement
 
@@ -166,7 +192,7 @@ def test_a_beam_from_a_dataset_is_placed_and_checked():
         )
     # a reader that took the deuteron as two atomic mass units lost 0.7 % of the power
     with pytest.raises(FormatError, match="power: not weight times"):
-        NeutralBeam.from_dataset(local.assign_attrs(mass=2 * 1.66053906660e-27))
+        NeutralBeam.from_dataset(local.assign_attrs(mass=[2 * 1.66053906660e-27] * 3))
     with pytest.raises(FormatError, match="Conventions"):
         NeutralBeam.from_dataset(local.assign_attrs(Conventions=""))
 

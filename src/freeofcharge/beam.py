@@ -279,11 +279,11 @@ class NeutralBeam:
     @classmethod
     @method(
         equations={
-            "power": r"P = \sum_p w_p\, \tfrac12 m |\mathbf{v}_p|^2, \qquad m \text{ the dataset's } \texttt{mass}",
+            "power": r"P = \sum_p w_p\, \tfrac12 m |\mathbf{v}_p|^2, \qquad m \text{ the dataset's } \texttt{mass} \text{ of the neutral state}",
             "placed": r"\mathbf{x}' = \mathbf{o} + R\,(\mathbf{x} - x_0\hat{\mathbf{e}}_x), \qquad \mathbf{v}' = R\,\mathbf{v} \quad \text{(`takeout.Placement`)}",
         },
         assumptions=(
-            r"only the neutrals (state `0`) are taken; the atoms keep the mass of the dataset, so the beam carries the power handed over",
+            r"only the neutrals (state `neutral`, `0` by default) are taken; the atoms keep the dataset's mass of that state, so the beam carries the power handed over",
             r"energies are classical; markers written with the relativistic energy lose $\tfrac34 v^2/c^2$ of their power (0.08 % for 1 MeV D)",
         ),
     )
@@ -293,6 +293,7 @@ class NeutralBeam:
         *,
         placement: Placement | None = None,
         mass_number: int | None = None,
+        neutral: str = "0",
         comm: MPI.Comm | None = None,
     ) -> NeutralBeam:
         """Return the neutral markers of a dataset, e.g. a beamline's at its port.
@@ -300,11 +301,13 @@ class NeutralBeam:
         The dataset follows takeout's beam-marker layout (`takeout.beam_markers`,
         checked here): ``position`` and ``velocity`` over ``(component, marker)``,
         ``weight`` [atoms/s] and ``state`` over ``marker``, and the particle
-        ``mass`` [kg] as an attribute, as beamtracer
+        ``mass`` [kg] of each state as an attribute, as beamtracer
         (``beamtracer.beamline.Markers.to_dataset``) and picnic
-        (``WholeBeamResult.port_markers``) write them. Only the neutrals (``"0"``)
-        are taken; they keep the dataset's mass and, if it has them, the
-        ``beamlet`` indices. Markers in the frame of the machine are taken as they
+        (``WholeBeamResult.port_markers``) write them. Only the neutrals (the
+        state ``neutral``: ``"0"``, or ``"H0"`` for the atoms of a positive-ion
+        beam, whose full-, half- and third-energy components differ only in speed)
+        are taken; they keep the dataset's mass of that state and, if it has them,
+        the ``beamlet`` indices. Markers in the frame of the machine are taken as they
         are; markers in the beamline frame need the ``placement`` of the beamline
         in the machine. ``mass_number`` defaults to the mass in atomic masses,
         rounded. The markers are split between the ranks of ``comm``.
@@ -318,10 +321,11 @@ class NeutralBeam:
             )
         if frame == "machine" and placement is not None:
             raise ValueError("the markers are already placed in the machine frame")
-        mass = float(dataset.attrs["mass"])
+        mass = takeout_module().state_mass(dataset, neutral)
         if mass_number is None:
             mass_number = round(mass / ATOMIC_MASS)
-        index = np.flatnonzero(np.asarray(dataset["state"].values).astype(str) == "0")
+        state = np.asarray(dataset["state"].values).astype(str)
+        index = np.flatnonzero(state == neutral)
         if comm is not None:
             index = index[comm.Get_rank() :: comm.Get_size()]
         positions = dataset["position"].values[:, index]

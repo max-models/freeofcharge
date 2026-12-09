@@ -61,13 +61,18 @@ jobs:
       # The latest releases, unpinned: no uv.lock and no [tool.uv.sources]. tree-d-3d has
       # no PyPI release, so the optics stage is skipped and the beam line takes a fixed
       # divergence; neither have beamtracer and takeout, so the beamline chain is skipped.
+      # carafe has none yet under its new name, plasma-carafe: until it has, the
+      # injector chain is skipped too.
       - name: Install the latest PyPI releases
         if: matrix.flavour == 'pypi'
         env:
           UV_NO_SOURCES: true
         run: |
           uv venv
-          uv pip install --refresh -e . plasma-carafe pytest
+          uv pip install --refresh -e . pytest
+          if ! uv pip install --refresh plasma-carafe; then
+            echo "::warning::plasma-carafe is not on PyPI: the injector chain is skipped"
+          fi
 
       # The devel branches from [tool.uv.sources], at their latest commits.
       - name: Install the GVEC build dependencies (GVEC has no Linux wheel)
@@ -93,10 +98,20 @@ jobs:
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # pytest exits with 5 when every module is skipped: in the pypi flavour, while the
+      # packages the chain needs have no PyPI release, a warning and not a failure.
       - name: Run the chain
-        run: >-
-          .venv/bin/python -m pytest -p no:cacheprovider -v --junitxml=chain.xml
-          src/freeofcharge/tests/integration
+        env:
+          FLAVOUR: ${{ matrix.flavour }}
+        run: |
+          status=0
+          .venv/bin/python -m pytest -p no:cacheprovider -v --junitxml=chain.xml \
+            src/freeofcharge/tests/integration || status=$?
+          if [ "$status" -eq 5 ] && [ "$FLAVOUR" = pypi ]; then
+            echo "::warning::no stage of the chain ran: its packages are not all on PyPI"
+            exit 0
+          fi
+          exit "$status"
 
       # Each stage fixture raises a StageError naming its stage and package, and each
       # interface assertion names the two stages it joins: list them in the summary.

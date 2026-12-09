@@ -27,7 +27,8 @@ conflicts = [[
 [manifest]
 overrides = [
     { name = "cunumpy", git = "https://github.com/max-models/cunumpy?branch=devel" },
-    { name = "scope-profiler", specifier = ">=0.7.5" },
+    { name = "scope-profiler", git = "https://github.com/max-models/scope-profiler?branch=devel" },
+    { name = "takeout", git = "https://github.com/max-models/takeout?branch=cloud%2Fjolly-carson-h6x5mt" },
 ]
 
 [[package]]
@@ -545,7 +546,7 @@ wheels = [
 [[package]]
 name = "beamtracer"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/beamtracer?branch=devel#4caf849afa414d6b17fb54d846289cc02c50f7c2" }
+source = { git = "https://github.com/max-models/beamtracer?branch=devel#d17b05898946f48e82c1e6b3f2f6949b5f7b7787" }
 dependencies = [
     { name = "astropy", version = "6.1.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "astropy", version = "8.0.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
@@ -1402,14 +1403,15 @@ toml = [
 
 [[package]]
 name = "cunumpy"
-version = "0.7.2"
-source = { git = "https://github.com/max-models/cunumpy?branch=devel#159a7128ba625500d5a1b750f0c7fea30a539202" }
+version = "0.8.0"
+source = { git = "https://github.com/max-models/cunumpy?branch=devel#4a6d80b853852922044ba50abb043ebde5752b29" }
 dependencies = [
     { name = "array-api-compat" },
     { name = "maybempi" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "scope-profiler" },
+    { name = "threadpoolctl" },
 ]
 
 [[package]]
@@ -2065,6 +2067,7 @@ docs = [
     { name = "matplotlib" },
     { name = "nbclient" },
     { name = "nbformat" },
+    { name = "opencr" },
     { name = "plasma-carafe" },
     { name = "plasma-plots", extra = ["scene", "web"], marker = "extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs' or extra != 'extra-12-freeofcharge-struphy'" },
     { name = "takeout" },
@@ -2107,8 +2110,8 @@ requires-dist = [
     { name = "beamtracer", marker = "extra == 'chain'", git = "https://github.com/max-models/beamtracer?branch=devel" },
     { name = "cunumpy", git = "https://github.com/max-models/cunumpy?branch=devel" },
     { name = "desc-opt", marker = "extra == 'desc'", specifier = ">=0.17" },
+    { name = "freeofcharge", extras = ["chain", "coils", "cr", "gvec", "vmec"], marker = "extra == 'docs'" },
     { name = "freeofcharge", extras = ["chain", "coils", "cr", "gvec", "vmec"], marker = "extra == 'test'" },
-    { name = "freeofcharge", extras = ["chain", "coils", "gvec", "vmec"], marker = "extra == 'docs'" },
     { name = "freeofcharge", extras = ["docs", "test"], marker = "extra == 'dev'" },
     { name = "freeofcharge", extras = ["markers"], marker = "extra == 'chain'" },
     { name = "griffe", marker = "extra == 'docs'" },
@@ -2136,10 +2139,10 @@ requires-dist = [
     { name = "pytest-cov", marker = "extra == 'test'" },
     { name = "ruff", marker = "extra == 'dev'" },
     { name = "scipy" },
-    { name = "scope-profiler", specifier = ">=0.7.5" },
+    { name = "scope-profiler", git = "https://github.com/max-models/scope-profiler?branch=devel" },
     { name = "simgeometry", git = "https://github.com/max-models/simgeometry?branch=devel" },
     { name = "struphy", marker = "extra == 'struphy'", specifier = ">=3.6" },
-    { name = "takeout", marker = "extra == 'markers'", git = "https://github.com/max-models/takeout?branch=devel" },
+    { name = "takeout", marker = "extra == 'markers'", git = "https://github.com/max-models/takeout?branch=cloud%2Fjolly-carson-h6x5mt" },
     { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=1.1" },
     { name = "tree-d-3d", marker = "extra == 'chain'", git = "https://github.com/max-models/tree-d-3d?rev=devel" },
     { name = "vmecpp", marker = "extra == 'vmec'", specifier = ">=0.9" },
@@ -3845,7 +3848,7 @@ wheels = [
 [[package]]
 name = "maxplotlibx"
 version = "0.3.0"
-source = { git = "https://github.com/max-models/maxplotlib?branch=devel#d632a5cca10922b06bb8ec34830b2d342193e770" }
+source = { git = "https://github.com/max-models/maxplotlib?branch=devel#e16f8c782d9bf4e8ce672f7832df32b2f415be3d" }
 dependencies = [
     { name = "matplotlib" },
     { name = "pint", version = "0.24.4", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra == 'extra-12-freeofcharge-dev') or (python_full_version < '3.11' and extra == 'extra-12-freeofcharge-docs') or (python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
@@ -3859,7 +3862,7 @@ dependencies = [
 [[package]]
 name = "maybempi"
 version = "0.1.2"
-source = { git = "https://github.com/max-models/maybempi?branch=devel#0146f000137c58b84381c176e03ffd2b3e191ce7" }
+source = { git = "https://github.com/max-models/maybempi?branch=devel#0aee775e9c13d1d05bc874dcff9c1b7e19cf5688" }
 
 [[package]]
 name = "mdurl"
@@ -3882,7 +3885,7 @@ wheels = [
 [[package]]
 name = "methodcard"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/methodcard?branch=devel#54f22a9bca2f214c6097987bab07a4bb16bd096f" }
+source = { git = "https://github.com/max-models/methodcard?branch=devel#fd6d7e045760be2d6be92c6a2a88e919cfb315d5" }
 dependencies = [
     { name = "griffe" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
@@ -4039,7 +4042,7 @@ wheels = [
 [[package]]
 name = "mpiarray"
 version = "0.2.1"
-source = { git = "https://github.com/max-models/mpiarray?branch=devel#4ffc729dfdd3563dfe1b07ba930814dae9ab6e6d" }
+source = { git = "https://github.com/max-models/mpiarray?branch=devel#021f143640253447e12da6364e172143dd508aa8" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
@@ -4051,7 +4054,7 @@ dependencies = [
 [[package]]
 name = "mpifield"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/mpifield?branch=devel#a87177af63b7eb40f3667ce866d2487c1fa07425" }
+source = { git = "https://github.com/max-models/mpifield?branch=devel#ebd2551ab5d9e75845be3242de5278b113eac1f1" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
@@ -4071,7 +4074,7 @@ dependencies = [
 [[package]]
 name = "mpiparticles"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/mpiparticles?branch=devel#48cdadab0874b73195ef8227e9b4c97f2b350073" }
+source = { git = "https://github.com/max-models/mpiparticles?branch=devel#be121571acf26a0398b2041ae4dc3e5d045029f4" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
@@ -4986,8 +4989,9 @@ wheels = [
 [[package]]
 name = "opencr"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/opencr?branch=devel#bb5431d486c228f57ecda0aabedbdbc208786df9" }
+source = { git = "https://github.com/max-models/opencr?branch=devel#bb28bca1028174abf34f678664e900ce9866a324" }
 dependencies = [
+    { name = "methodcard" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "plasmacoll" },
@@ -5306,7 +5310,7 @@ wheels = [
 [[package]]
 name = "patchwork-amr"
 version = "0.2.0"
-source = { git = "https://github.com/max-models/patchwork?branch=devel#e9dc1b7e0a4d9ffd627d6255904a2a9193159daf" }
+source = { git = "https://github.com/max-models/patchwork?branch=devel#68b3380b424f36d27ec7b6b512f7984786e54119" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
@@ -5493,8 +5497,9 @@ wheels = [
 [[package]]
 name = "plasma-carafe"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/carafe?branch=devel#b933eb9534fd80a0375d8477ac513b57ef5b8cd8" }
+source = { git = "https://github.com/max-models/carafe?branch=devel#de3e7e1b76722252ad81a9e4811934e77185b21d" }
 dependencies = [
+    { name = "cunumpy" },
     { name = "methodcard" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
@@ -5508,8 +5513,8 @@ dependencies = [
 
 [[package]]
 name = "plasma-plots"
-version = "0.2.5"
-source = { git = "https://github.com/max-models/plasma-plots?branch=devel#5f832b09ea9f9b4a0e6884bab85ca0a7fdb5b0e7" }
+version = "0.3.0"
+source = { git = "https://github.com/max-models/plasma-plots?branch=devel#daa476640c13cb04cc0a375138be2fe12a7fda63" }
 dependencies = [
     { name = "ipywidgets", version = "8.1.8", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-12-freeofcharge-struphy'" },
     { name = "ipywidgets", version = "8.1.9", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs' or extra != 'extra-12-freeofcharge-struphy'" },
@@ -5534,7 +5539,7 @@ web = [
 [[package]]
 name = "plasmacoll"
 version = "0.6.0"
-source = { git = "https://github.com/max-models/plasmacoll?branch=devel#f1ec84b64baaab04b26d09f522ff0d50cb86cf25" }
+source = { git = "https://github.com/max-models/plasmacoll?branch=devel#c665cde34caac9fd0cd4b39a82afaee2a2b5a942" }
 dependencies = [
     { name = "cunumpy" },
     { name = "methodcard" },
@@ -7478,18 +7483,14 @@ wheels = [
 
 [[package]]
 name = "scope-profiler"
-version = "0.7.5"
-source = { registry = "https://pypi.org/simple" }
+version = "0.9.0"
+source = { git = "https://github.com/max-models/scope-profiler?branch=devel#2e72ba9ff763c94911d82516d1d4ec0c0419c288" }
 dependencies = [
     { name = "h5py" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "tabulate" },
     { name = "tomli", marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/7c/94/c489b8cb5c4f5b21e20b299af8f5bd68a2830ccca0e5708809ae135d440a/scope_profiler-0.7.5.tar.gz", hash = "sha256:977dd69f6b81ff3e316c714fb1d0361d0d2492654dfab517310d6a924a7b4f24", size = 670290, upload-time = "2026-10-22T05:53:58.039Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a1/83/6da8dfa4ea17257178cd1b71739117a4d83e0cc4e13ac1faab06e2b126ce/scope_profiler-0.7.5-py3-none-any.whl", hash = "sha256:d746a97b79b4c0cfa5e1a812d9c733103554a8803a3ea4400fa13f60f3207227", size = 746100, upload-time = "2026-10-22T05:53:55.978Z" },
 ]
 
 [[package]]
@@ -7504,7 +7505,7 @@ wheels = [
 [[package]]
 name = "simgeometry"
 version = "0.2.1"
-source = { git = "https://github.com/max-models/simgeometry?branch=devel#5ac67477bcaf1a8359c44f0a47001e408d5976d3" }
+source = { git = "https://github.com/max-models/simgeometry?branch=devel#251a66cbbaadf6ba79fdc30cbfad39000683fc41" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
@@ -7771,7 +7772,7 @@ wheels = [
 [[package]]
 name = "takeout"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/takeout?branch=devel#1eb466781a1fe57283cfb5128be315539d309a9f" }
+source = { git = "https://github.com/max-models/takeout?branch=cloud%2Fjolly-carson-h6x5mt#5bd76c6f503abd545f4855eec8207abe25f681e6" }
 dependencies = [
     { name = "methodcard" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
@@ -8255,13 +8256,15 @@ wheels = [
 
 [[package]]
 name = "tree-d-3d"
-version = "0.1.0"
-source = { git = "https://github.com/max-models/tree-d-3d?rev=devel#8067e85aa1b631d85c26d8eb6f348ead292e0a8b" }
+version = "0.2.0"
+source = { git = "https://github.com/max-models/tree-d-3d?rev=devel#f7bf18bf69b32bf9159a668bb6fff5940a0c4410" }
 dependencies = [
     { name = "cunumpy" },
+    { name = "maybempi" },
+    { name = "methodcard" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "pyccel" },
+    { name = "pyccel", marker = "sys_platform != 'emscripten' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "scope-profiler" },

@@ -258,3 +258,26 @@ def test_the_atom_mass_sets_the_power_not_the_stopping(equilibrium):
     assert b.mass == heavy.mass and a.mass == pytest.approx(2 * 1.66053906660e-27)
     with pytest.raises(ValueError, match="different atom masses"):
         type(a).combine([a, b])
+
+
+def test_the_births_are_beam_markers_that_carry_the_absorbed_power(equilibrium):
+    takeout = pytest.importorskip("takeout")
+    plasma = Plasma.parabolic(2e19, 5e3, ions={"D": (2, 1, 1.0)})
+    origin, direction = tangential_injection(R0, R0 + 3 * A)
+    beam = NeutralBeam.gaussian(
+        origin, direction, 100e3, 5e6, width=0.1, divergence=0.01, markers=200, seed=5
+    )
+    beam.beamlet = np.arange(200) % 4
+    result = deposit(beam, equilibrium, plasma, step=5e-3, births_per_marker=3, seed=6)
+    births = result.births_dataset()
+    assert takeout.validate_beam_markers(births) == []
+    assert births.attrs["frame"] == "machine" and births.attrs["states"] == ["+"]
+    assert births.sizes["marker"] == 600
+    assert float(births.power.sum()) == pytest.approx(result.absorbed_power, rel=1e-12)
+    np.testing.assert_array_equal(births.rho, np.asarray(result.birth_rho))
+    np.testing.assert_array_equal(births.pitch, np.asarray(result.birth_pitch))
+    np.testing.assert_array_equal(births.beamlet, beam.beamlet[result.birth_marker])
+    # without beamlets on the beam, the births carry none
+    beam.beamlet = None
+    plain = deposit(beam, equilibrium, plasma, step=5e-3, seed=6).births_dataset()
+    assert "beamlet" not in plain and plain.attrs["source"].startswith("freeofcharge")

@@ -74,6 +74,8 @@ The `Chain Test` workflow (`.github/workflows/chain_test.yml`) runs the test twi
   the others, unpinned (no `uv.lock`, `UV_NO_SOURCES=true`). tree-d-3d has no PyPI release,
   so the slit optics stage is skipped and the beam line takes a fixed divergence of
   5 mrad. beamtracer and takeout have none either, so the beamline chain is skipped.
+  Nor has carafe under its new name, plasma-carafe: until it has, the injector chain is
+  skipped as well, and the job passes with a warning that no stage ran.
   picnic is not part of the chain; its hand-off is tested in picnic
   (`src/picnic/beamline/tests/test_port_markers.py`).
 - **devel**: the devel branches from `[tool.uv.sources]` at their latest commits

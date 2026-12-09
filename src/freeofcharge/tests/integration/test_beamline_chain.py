@@ -87,7 +87,7 @@ def test_the_markers_at_the_port_follow_the_layout(line, traced, markers):
     assert markers.attrs["Conventions"] == BEAM_MARKERS_FORMAT
     assert markers.attrs["frame"] == "beamline"
     # SI units: the mass in kg, velocities in m/s, weights in atoms/s, powers in W
-    assert markers.attrs["mass"] == pytest.approx(line.mass, rel=1e-12)
+    assert markers.attrs["mass"] == pytest.approx([line.mass] * 3, rel=1e-12)
     speed = np.linalg.norm(markers.velocity.values, axis=0)
     assert speed == pytest.approx(line.speed, rel=1e-9), "beamtracer -> takeout: m/s"
     energy = 0.5 * line.mass * speed**2 / ELEMENTARY_CHARGE
