@@ -76,6 +76,9 @@ optional-dependencies.test = [
 urls.Source = "https://github.com/max-models/freeofcharge"
 scripts.freeofcharge = "freeofcharge.run:main"
 
+[project.entry-points."cunumpy.kernels"]
+freeofcharge = "freeofcharge.kernels"
+
 [project.entry-points."scope_profiler.opt_in_tags"]
 freeofcharge = "freeofcharge"
 
