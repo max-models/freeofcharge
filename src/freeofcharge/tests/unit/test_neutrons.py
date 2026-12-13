@@ -174,7 +174,7 @@ def test_dataset_and_errors(setup):
         neutron_rates(deposition, plasma, surfaces, reaction="p(p,g)D")
     with pytest.raises(ValueError, match="the target must be 3He"):
         neutron_rates(deposition, plasma, surfaces, reaction="3He(d,p)4He", target="D")
-    hydrogen = dataclasses.replace(deposition, mass_number=1)
+    hydrogen = dataclasses.replace(deposition, mass_number=1, mass=0.0)
     with pytest.raises(ValueError, match="not a reactant"):
         neutron_rates(hydrogen, plasma, surfaces)
     with pytest.raises(ValueError, match="no 3He ions"):

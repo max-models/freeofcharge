@@ -35,6 +35,8 @@ export default defineDocs({
 			'freeofcharge.orbits': 'Orbits',
 			'freeofcharge.shine_through': 'Shine-through loads',
 			'freeofcharge.chain': 'Injector chain',
+			'freeofcharge.beamline': 'Beamline',
+			'freeofcharge.stray_field': 'Stray field',
 			'freeofcharge.transport_geometry': 'Transport geometry',
 		},
 	},
@@ -51,6 +53,7 @@ export default defineDocs({
 			items: [
 				{ label: 'Installation', slug: 'getting-started/installation' },
 				{ label: 'Quickstart', slug: 'getting-started/quickstart' },
+				{ label: 'Live demo', slug: 'getting-started/live-demo' },
 			],
 		},
 		{

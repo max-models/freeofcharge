@@ -396,6 +396,7 @@ class _FakeDeposition:
             positions, np.asarray(velocities, dtype=float), np.ones(len(positions))
         )
         self.mass_number = mass_number
+        self.mass = mass_number * 1.66053906660e-27
         self.rho_edges = np.asarray(rho_edges, dtype=float)
 
 

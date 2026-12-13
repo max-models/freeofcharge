@@ -61,7 +61,7 @@ import scope_profiler as sp
 import xarray as xr
 from methodcard import method
 from plasmacoll import ParticleArrays
-from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
+from plasmacoll.constants import ELEMENTARY_CHARGE
 
 from freeofcharge._profiling import PROFILE_TAGS
 from freeofcharge.deposition import Deposition
@@ -79,7 +79,7 @@ _E = ELEMENTARY_CHARGE
 def _kinetic_energy(deposition: Deposition) -> np.ndarray:
     """Kinetic energy of each birth [J]."""
     v = np.asarray(xp.to_numpy(deposition.births.velocities), dtype=float)
-    return 0.5 * deposition.mass_number * ATOMIC_MASS * np.sum(v * v, axis=1)
+    return 0.5 * deposition.mass * np.sum(v * v, axis=1)
 
 
 def _shell_of(rho, rho_edges) -> np.ndarray:
@@ -271,7 +271,7 @@ def orbit_average_births(
     rho_edges = np.asarray(deposition.rho_edges, dtype=float)
     n_shells = len(rho_edges) - 1
     centres = 0.5 * (rho_edges[1:] + rho_edges[:-1])
-    mass = deposition.mass_number * ATOMIC_MASS
+    mass = deposition.mass
     births = deposition.births
     positions = np.asarray(xp.to_numpy(births.positions), dtype=float)
     velocities = np.asarray(xp.to_numpy(births.velocities), dtype=float)
@@ -459,6 +459,8 @@ def orbit_average_births(
         shine_through_power=deposition.shine_through_power,
         wall_hits=deposition.wall_hits,
         radial_coordinate=deposition.radial_coordinate,
+        mass=deposition.mass,
+        wall_hit_marker=deposition.wall_hit_marker,
         zero_width=deposition,
         parent=birth_k,
         shell_fractions=fractions,

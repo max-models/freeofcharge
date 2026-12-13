@@ -33,7 +33,9 @@ MPI ranks. A run is `deposit`, then `slow_down` on the flux shells of the equili
 2. **[Plasma profiles](/freeofcharge/numerics/profiles/)** of $n_e$, $T_e$, $T_i$ and the ion
    densities on $\rho$, quasi-neutral, zero density outside the last closed surface.
 3. **[Beam markers](/freeofcharge/numerics/beam/):** a mono-energetic beam with Gaussian width
-   and divergence, or the markers of a beamline model.
+   and divergence, or the markers of a beamline model (beamtracer, picnic) in takeout's
+   beam-marker layout, placed in the machine with a `takeout.Placement`; they keep their mass
+   and the index of their beamlet.
 4. **[Beam stopping](/freeofcharge/numerics/stopping/):** the effective cross section
    $\sigma_s$ of all ionising channels, from Suzuki's fit.
 5. **[Deposition](/freeofcharge/numerics/deposition/):** every marker a straight line,
@@ -75,7 +77,11 @@ averages ($V'$, $\langle|\nabla\rho|^2\rangle$, $\langle 1/R^2\rangle$, ...) of 
 
 The **[injector chain](/freeofcharge/numerics/chain/)** adds closed forms for the stages before
 the plasma (the source, the extraction, the neutralizer and the duct), for an end-to-end scan
-of an injector.
+of an injector. The **[beamline](/freeofcharge/numerics/beamline/)** traces the stages after the
+accelerator with beamtracer instead (beamlets, neutralizer, residual-ion dump, duct with
+reionization), injects the neutrals at the port and wraps both as one design problem for
+beamtracer's searches; the **[stray field](/freeofcharge/numerics/stray-field/)** of the machine
+goes the other way, as a field map in the beamline's frame.
 
 ## Units and conventions
 

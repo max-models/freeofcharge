@@ -554,7 +554,7 @@ def slow_down_with_charge_exchange(
         )
     plasma.check_radial_coordinate(surfaces.radial_coordinate)
     n_shells = len(surfaces.rho_edges) - 1
-    mass = deposition.mass_number * ATOMIC_MASS
+    mass = deposition.mass
     births = deposition.births
     rho = xp.minimum(xp.asarray(deposition.birth_rho), 1.0)
     ne = plasma.electron_density(rho)

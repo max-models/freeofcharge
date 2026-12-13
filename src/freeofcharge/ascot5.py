@@ -26,6 +26,7 @@ from pathlib import Path
 
 import cunumpy as xp
 import numpy as np
+from plasmacoll.constants import ATOMIC_MASS
 from plasmacoll.units import to_unit
 
 from freeofcharge.beam import NeutralBeam, tangential_injection
@@ -163,7 +164,7 @@ def injector(beam: NeutralBeam, *, ids: int = 1, divergence: float = 1.0e-10) ->
         "ids": ids,
         "anum": beam.mass_number,
         "znum": 1,
-        "mass": float(beam.mass_number),
+        "mass": beam.mass / ATOMIC_MASS,
         "energy": float(beam_energies[0]),
         "efrac": np.array([1.0, 0.0, 0.0]),
         "power": beam.power(),

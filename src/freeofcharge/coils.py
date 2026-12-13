@@ -248,6 +248,34 @@ class CoilSet:
         # (R, Z) circulating counter-clockwise seen along +phi drives B along +phi
         return cls(points[:, ::-1], np.full(n_coils, float(current)), nfp=n_coils)
 
+    @classmethod
+    def horizontal_loops(
+        cls, radii, heights, currents, *, n_points: int = 256
+    ) -> CoilSet:
+        r"""Return circular coils about the vertical axis, one per radius.
+
+        Coil $k$ is the circle $R$ = ``radii[k]`` at $Z$ = ``heights[k]`` with the
+        current ``currents[k]`` along $+\varphi$: the poloidal-field coils and the
+        central solenoid of a tokamak, or its plasma current as one ring. Their
+        field far from the machine is the stray field a beamline sees
+        (`freeofcharge.stray_field_map`). The lengths and currents take quantities.
+        """
+        radii = np.atleast_1d(to_unit(radii, "m", "radii")).astype(float)
+        heights = np.atleast_1d(to_unit(heights, "m", "heights")).astype(float)
+        currents = np.atleast_1d(to_unit(currents, "A", "currents")).astype(float)
+        if not radii.shape == heights.shape == currents.shape:
+            raise ValueError("need one radius, height and current per coil")
+        phi = 2.0 * np.pi * np.arange(n_points) / n_points
+        points = np.stack(
+            [
+                radii[:, None] * np.cos(phi)[None, :],
+                radii[:, None] * np.sin(phi)[None, :],
+                np.broadcast_to(heights[:, None], (radii.size, n_points)),
+            ],
+            axis=-1,
+        )
+        return cls(points, currents)
+
     @staticmethod
     def _kernel_points(points):
         """Return ``points`` ``(..., 3)`` as a new C-ordered ``(3, n)`` array, and their shape.

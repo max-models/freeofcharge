@@ -56,7 +56,7 @@ import numpy as np
 import scope_profiler as sp
 import xarray as xr
 from methodcard import method
-from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
+from plasmacoll.constants import ELEMENTARY_CHARGE
 from plasmacoll.units import to_unit
 
 from freeofcharge._profiling import PROFILE_TAGS
@@ -1062,7 +1062,7 @@ def follow_orbits(
     """
     minimum_energy = to_unit(minimum_energy, "eV", "minimum_energy")
     field = orbit_field(field)
-    mass = deposition.mass_number * ATOMIC_MASS
+    mass = deposition.mass
     if markers is None:
         births = deposition.births
         markers = guiding_centres(

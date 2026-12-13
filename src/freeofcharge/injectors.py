@@ -35,8 +35,13 @@ import numpy as np
 import xarray as xr
 from maybempi import MPI
 from methodcard import method
-from plasmacoll.constants import ATOMIC_MASS
-from plasmacoll.units import convert_units, to_array, to_unit, unit_field, unit_metadata
+from plasmacoll.units import (
+    convert_units,
+    to_array,
+    to_unit,
+    unit_field,
+    unit_metadata,
+)
 
 from freeofcharge.beam import NeutralBeam
 from freeofcharge.deposition import Deposition, deposit
@@ -397,7 +402,7 @@ class SourceDepositions:
             if d.wall_hits is not None:
                 hits = d.wall_hits
                 speed2 = xp.sum(hits.velocities**2, axis=1)
-                energy = 0.5 * d.mass_number * ATOMIC_MASS * speed2
+                energy = 0.5 * d.mass * speed2
                 scalars["wall_hit_power"][index] = float(xp.sum(hits.weights * energy))
         dims = ("source", "component")
         units = {

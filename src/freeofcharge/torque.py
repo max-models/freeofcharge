@@ -63,7 +63,7 @@ import scope_profiler as sp
 import xarray as xr
 from maybempi import MPI
 from methodcard import method
-from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
+from plasmacoll.constants import ELEMENTARY_CHARGE
 from plasmacoll.units import to_unit
 
 from freeofcharge._profiling import PROFILE_TAGS
@@ -239,7 +239,7 @@ def beam_torque(
         raise ValueError("the surfaces and the deposition have different shells")
     plasma.check_radial_coordinate(surfaces.radial_coordinate)
     n_shells = len(surfaces.rho_edges) - 1
-    mass = deposition.mass_number * ATOMIC_MASS
+    mass = deposition.mass
     charge = _E  # Z_b = 1
     births = deposition.births
     x = xp.asarray(births.positions, dtype=float)
