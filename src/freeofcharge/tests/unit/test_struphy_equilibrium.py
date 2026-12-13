@@ -253,11 +253,6 @@ def test_gvec_flux_surfaces(ellipstell):
     np.testing.assert_allclose(ours.safety_factor, theirs.safety_factor, rtol=1e-12)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="struphy 3.6.1 evaluates GVEC's field at zeta = 2 pi eta3, its map at "
-    "zeta = 2 pi eta3 / nfp (GVECequilibrium._gvec_evaluations)",
-)
 def test_gvec_field_against_the_gvec_adapter(ellipstell):
     struphy, gvec = ellipstell
     _, points, field = _gvec_points(gvec, n=20)

@@ -35,7 +35,18 @@ jobs:
       # (juliacall), so only its job pays; its metadata docs_timeout allows for it.
       extras: docs desc
       pre-notebooks: |
-        git clone --depth 1 https://gitlab.mpcdf.mpg.de/rwr/polarfeec.jl.git ../polarfeec.jl
+        for attempt in 1 2 3; do
+          clone_dir="../polarfeec.jl-$attempt"
+          if git -c http.connectTimeout=30 clone --depth 1 https://gitlab.mpcdf.mpg.de/rwr/polarfeec.jl.git "$clone_dir"; then
+            mv "$clone_dir" ../polarfeec.jl
+            break
+          fi
+          if [ "$attempt" -eq 3 ]; then
+            echo "Could not clone PolarFEEC.jl after 3 attempts" >&2
+            exit 1
+          fi
+          sleep 10
+        done
         uv pip install -e ../polarfeec.jl/python
       pre-build: uv run python docs/tools/examples.py
       smoke-paths: |
