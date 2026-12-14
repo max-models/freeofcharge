@@ -67,12 +67,28 @@ _GL_NODES, _GL_WEIGHTS = np.polynomial.legendre.leggauss(4)
 
 
 def _line_averages(b, line_weight, lam):
-    r"""Return $\overline{T}(\lambda)$ and $\overline{Q}(\lambda)$, field-line averages."""
+    r"""Return $\overline{T}(\lambda)$ and $\overline{Q}(\lambda)$, field-line averages.
+
+    ``b`` and ``line_weight`` are ``(points,)`` for one field line or
+    ``(shells, points)``; ``lam`` then has that many leading axes.
+    """
     lam = np.asarray(lam, dtype=float)
-    arg = np.maximum(1.0 - lam[..., None] * b, 1.0e-300)
+    b = np.asarray(b, dtype=float)
+    line_weight = np.asarray(line_weight, dtype=float)
+    if b.ndim == 1:
+        arg = np.maximum(1.0 - lam[..., None] * b, 1.0e-300)
+        root = np.sqrt(arg)
+        t = np.sum(line_weight / root, axis=-1)
+        q = np.sum(line_weight * root / b, axis=-1)
+        return t, q
+    ones = (1,) * (lam.ndim - 1)
+    shape = (b.shape[0],) + ones + (b.shape[1],)
+    bb = b.reshape(shape)
+    weight = line_weight.reshape(shape)
+    arg = np.maximum(1.0 - lam[..., None] * bb, 1.0e-300)
     root = np.sqrt(arg)
-    t = np.sum(line_weight / root, axis=-1)
-    q = np.sum(line_weight * root / b, axis=-1)
+    t = np.sum(weight / root, axis=-1)
+    q = np.sum(weight * root / bb, axis=-1)
     return t, q
 
 
@@ -153,48 +169,68 @@ class PitchModes:
         n_modes = self.rates.shape[1]
         out = np.zeros((len(pitch), n_modes))
         for k in np.unique(shell):
-            here = shell == k
+            here = np.nonzero(shell == k)[0]
             nodes = self.lam[k]
-            values = np.stack(
-                [
-                    np.interp(lam[here], nodes, mode, right=0.0)
-                    for mode in self.modes[k]
-                ],
-                axis=-1,
+            x = lam[here]
+            # one searchsorted for all modes instead of one np.interp each
+            index = np.searchsorted(nodes, x, side="right") - 1
+            index = np.clip(index, 0, len(nodes) - 2)
+            left = nodes[index]
+            width = nodes[index + 1] - left
+            share = np.clip((x - left) / width, 0.0, 1.0)
+            values = (
+                self.modes[k][:, index] * (1.0 - share)
+                + self.modes[k][:, index + 1] * share
             )
-            kept = values * self.projections[k]
-            total = transit_pitch(self.field[k], self.line_weight[k], lam[here])
+            values[:, x >= nodes[-1]] = 0.0
+            kept = values.T * self.projections[k]
+            total = transit_pitch(self.field[k], self.line_weight[k], x)
             out[here, :-1] = kept
             out[here, -1] = total - kept.sum(axis=-1)
         return sign[:, None] * out
 
 
 def _shell_modes(b, line_weight, n_modes: int, nodes: int):
-    lam_c = 1.0 / np.max(b)
+    """Return the modes of ``len(b)`` shells at once (leading axis is the shell)."""
+    b = np.asarray(b, dtype=float)
+    line_weight = np.asarray(line_weight, dtype=float)
+    if b.ndim == 1:
+        lam, rates, modes, projections = _shell_modes(
+            b[None, :], line_weight[None, :], n_modes, nodes
+        )
+        return lam[0], rates[0], modes[0], projections[0]
+    shells = b.shape[0]
+    lam_c = 1.0 / np.max(b, axis=1)
     x = np.linspace(0.0, 1.0, nodes)
     # nodes crowd towards lambda_c, where T has its singularity
-    lam = lam_c * (1.0 - (1.0 - x) ** 2)
-    mid = 0.5 * (lam[1:] + lam[:-1])
+    lam = lam_c[:, None] * (1.0 - (1.0 - x) ** 2)
+    mid = 0.5 * (lam[:, 1:] + lam[:, :-1])
     _, q_mid = _line_averages(b, line_weight, mid)
-    stiffness = mid * q_mid / np.diff(lam)  # (nodes - 1,)
+    stiffness = mid * q_mid / np.diff(lam, axis=1)  # (shells, nodes - 1)
     # control volumes [c_{i-1}, c_i] of the unknown nodes 0 .. nodes - 2
-    edges = np.concatenate([[0.0], mid])
-    lo, hi = edges[:-1], edges[1:]
-    points = 0.5 * (hi + lo)[:, None] + 0.5 * (hi - lo)[:, None] * _GL_NODES
+    edges = np.concatenate([np.zeros((shells, 1)), mid], axis=1)
+    lo, hi = edges[:, :-1], edges[:, 1:]
+    points = 0.5 * (hi + lo)[..., None] + 0.5 * (hi - lo)[..., None] * _GL_NODES
     t_points, _ = _line_averages(b, line_weight, points)
     mass = 0.5 * (hi - lo) * np.sum(_GL_WEIGHTS * t_points, axis=-1)
     unknown = nodes - 1
-    k_left = np.concatenate([[0.0], stiffness[: unknown - 1]])
-    diagonal = (stiffness[:unknown] + k_left) / mass
-    off = -stiffness[: unknown - 1] / np.sqrt(mass[:-1] * mass[1:])
-    eigenvalues, vectors = eigh_tridiagonal(
-        diagonal, off, select="i", select_range=(0, n_modes - 1)
+    k_left = np.concatenate(
+        [np.zeros((shells, 1)), stiffness[:, : unknown - 1]], axis=1
     )
-    modes = np.zeros((n_modes, nodes))
-    modes[:, :unknown] = (vectors / np.sqrt(mass)[:, None]).T
-    t_nodes, _ = _line_averages(b, line_weight, lam[:unknown])
-    projections = modes[:, :unknown] @ (mass / t_nodes)
-    return lam, 2.0 * eigenvalues, modes, projections
+    diagonal = (stiffness[:, :unknown] + k_left) / mass
+    off = -stiffness[:, : unknown - 1] / np.sqrt(mass[:, :-1] * mass[:, 1:])
+    rates = np.empty((shells, n_modes))
+    modes = np.zeros((shells, n_modes, nodes))
+    projections = np.empty((shells, n_modes))
+    for k in range(shells):
+        eigenvalues, vectors = eigh_tridiagonal(
+            diagonal[k], off[k], select="i", select_range=(0, n_modes - 1)
+        )
+        modes[k, :, :unknown] = (vectors / np.sqrt(mass[k])[:, None]).T
+        t_nodes, _ = _line_averages(b[k], line_weight[k], lam[k, :unknown])
+        projections[k] = modes[k, :, :unknown] @ (mass[k] / t_nodes)
+        rates[k] = 2.0 * eigenvalues
+    return lam, rates, modes, projections
 
 
 def _pitch_modes_problem() -> ConvergenceProblem:
@@ -251,6 +287,13 @@ def pitch_modes(
     """
     if surfaces.field_strength is None or surfaces.surface_weight is None:
         raise ValueError("the surfaces have no field points")
+    key = (modes, nodes)
+    cache = getattr(surfaces, "_pitch_modes_cache", None)
+    if cache is None:
+        cache = {}
+        object.__setattr__(surfaces, "_pitch_modes_cache", cache)
+    elif key in cache:
+        return cache[key]
     strength = surfaces.field_strength
     b_min = strength.min(axis=1)
     b = strength / b_min[:, None]
@@ -262,13 +305,19 @@ def pitch_modes(
     rates = np.empty((shells, modes + 1))
     shapes = np.empty((shells, modes, nodes))
     projections = np.empty((shells, modes))
-    for k in range(shells):
-        lam[k], rates[k], shape, projection = _shell_modes(
-            b[k], line_weight[k], modes + 1, nodes
+    # a few shells at a time: the field-line averages then expand to
+    # (shells, nodes, quadrature, points) and would not fit for all at once
+    chunk = 8
+    for start in range(0, shells, chunk):
+        part = slice(start, min(start + chunk, shells))
+        lam_p, rates_p, shape_p, projection_p = _shell_modes(
+            b[part], line_weight[part], modes + 1, nodes
         )
-        shapes[k] = shape[:modes]
-        projections[k] = projection[:modes]
-    return PitchModes(
+        lam[part] = lam_p
+        rates[part] = rates_p
+        shapes[part] = shape_p[:, :modes]
+        projections[part] = projection_p[:, :modes]
+    result = PitchModes(
         lam=lam,
         rates=rates,
         modes=shapes,
@@ -277,3 +326,5 @@ def pitch_modes(
         field=b,
         line_weight=line_weight,
     )
+    cache[key] = result
+    return result

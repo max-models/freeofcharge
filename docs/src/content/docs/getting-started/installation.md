@@ -52,6 +52,15 @@ With MPI (install `mpi4py`), pass a communicator as `comm=` to `NeutralBeam.gaus
 `deposit` and `slow_down`: each rank draws and traces its own markers, and the profiles are
 summed over the ranks once.
 
+The marker-heavy stages are the ones that gain: `deposit` (the stopping along every line)
+and the torque. The geometry (`flux_surfaces`, cached per equilibrium and shells), the
+pitch-angle eigenmodes (cached on the surfaces) and the stopping table stay on the host,
+where a few hundred small points are cheaper than as many tiny GPU launches. The neutron
+rates' reactivity table is on the host too. `benchmarks/gpu/benchmark.py --compare` times
+the stages on both backends; on a laptop with an RTX PRO 4000 the deposition of the
+ITER-like case (5000 markers, 2 cm steps) is about 50 times faster, the slowing down about
+10 times warm.
+
 ## Compiled kernels
 
 The coils' Biot–Savart field and the distance to the filaments (`CoilSet.field_at`,
