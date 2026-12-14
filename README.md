@@ -122,11 +122,11 @@ With [uv](https://docs.astral.sh/uv/):
 make install    # uv sync --extra dev, plus the pre-commit hooks
 ```
 
-Or with pip, in an environment with Python 3.10 or newer:
+Or with uv, in an environment with Python 3.10 or newer:
 
 ``` bash
-pip install -e .          # the package
-pip install -e ".[dev]"   # with the test runner, docs tooling and linters
+uv sync          # the package
+uv sync --extra dev   # with the test runner, docs tooling and linters
 ```
 
 ## Development

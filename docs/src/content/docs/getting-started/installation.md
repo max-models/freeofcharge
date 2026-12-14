@@ -3,25 +3,25 @@ title: Installation
 description: Install freeofcharge and its max-models dependencies.
 ---
 
-freeofcharge needs Python 3.10 or newer. Install it from GitHub with pip:
+freeofcharge needs Python 3.10 or newer. Install it from GitHub with uv:
 
 ```bash
-pip install "freeofcharge @ git+https://github.com/max-models/freeofcharge"
+uv add "freeofcharge @ git+https://github.com/max-models/freeofcharge"
 ```
 
 or, for development, clone the repository and install it with [uv](https://docs.astral.sh/uv/)
-(`make install` runs `uv sync --extra dev` and installs the pre-commit hooks) or pip:
+(`make install` runs `uv sync --extra dev` and installs the pre-commit hooks):
 
 ```bash
 git clone https://github.com/max-models/freeofcharge
 cd freeofcharge
-pip install -e ".[dev]"
+uv sync --extra dev
 ```
 
 ## Dependencies
 
 Besides NumPy, SciPy and xarray, freeofcharge is built on the max-models building blocks,
-which pip installs with it:
+which uv installs with it:
 
 | Package                                                     | Used for                                                       | Installed from        |
 | ----------------------------------------------------------- | -------------------------------------------------------------- | --------------------- |
@@ -31,9 +31,9 @@ which pip installs with it:
 | [simgeometry](https://github.com/max-models/simgeometry)    | the grid and the boundary and wall polygons                   | GitHub, `devel`       |
 | [scope-profiler](https://github.com/max-models/scope-profiler) | the profiling regions (`freeofcharge.*`, off by default)    | PyPI                  |
 
-plasmacoll and simgeometry come from their `devel` branches on GitHub, so pip needs `git`.
+plasmacoll and simgeometry come from their `devel` branches on GitHub, so uv needs `git`.
 
-The hand-off with a beamline model is optional: `pip install 'freeofcharge[markers]'` adds
+The hand-off with a beamline model is optional: `uv add 'freeofcharge[markers]'` adds
 [takeout](https://github.com/max-models/takeout), the owner of the beam-marker layout that
 `NeutralBeam.from_dataset` reads and of the field maps `stray_field_map` writes;
 `'freeofcharge[chain]'` adds beamtracer, carafe and tree-d-3d for the injector chain and the
@@ -81,5 +81,5 @@ CuPy arrays the CUDA version.
 | `struphy` | Struphy, for `StruphyEquilibrium`; compile its kernels once with `struphy compile` (needs `gfortran`) |
 
 ```bash
-pip install -e ".[docs]"   # to run the tutorials and examples
+uv sync --extra docs   # to run the tutorials and examples
 ```

@@ -169,8 +169,8 @@ a5py and freeofcharge in one environment; a5py needs NumPy below 2.3 (`int()` of
 and unyt 3.0 (recursion in unit conversions with unyt 3.2):
 
 ```bash
-python -m venv a5py-venv && . a5py-venv/bin/activate
-pip install -e ./ascot5 -e /path/to/freeofcharge "numpy<2.3" "unyt==3.0.3"
+uv venv a5py-venv && . a5py-venv/bin/activate
+uv pip install -e ./ascot5 -e /path/to/freeofcharge "numpy<2.3" "unyt==3.0.3"
 OMP_NUM_THREADS=2 python benchmarks/ascot5/run_ascot5.py --ascot5 /path/to/ascot5/build \
     --work /tmp/ascot5-benchmark --slowing-down-markers 1000
 ```
