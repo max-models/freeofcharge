@@ -442,15 +442,13 @@ def deposit(
     length = _path_length(beam, equilibrium) if max_length is None else max_length
     n_steps = int(np.ceil(length / step))
     directions = beam.directions
-    # without a wall only the steps near the plasma matter: a window per line
-    window = (
-        None
-        if equilibrium.has_wall
-        else _step_window(
-            beam.markers.positions, directions, equilibrium, step, n_steps
-        )
+    # only the steps that can lie in the equilibrium's box matter, with or
+    # without a wall: the wall is inside the box, so a line outside it neither
+    # attenuates nor hits anything
+    window = _step_window(
+        beam.markers.positions, directions, equilibrium, step, n_steps
     )
-    longest = n_steps if window is None else max(1, int(xp.max(window[1] - window[0])))
+    longest = max(1, int(xp.max(window[1] - window[0])))
     chunk = max(1, chunk_points // longest)
     rank = 0 if comm is None else comm.Get_rank()
     rng = make_rng(seed, rank)
@@ -472,11 +470,8 @@ def deposit(
         origin = beam.markers.positions[sl]
         direction = directions[sl]
         weight = beam.markers.weights[sl]
-        if window is None:
-            first, last = 0, n_steps
-        else:
-            first = int(xp.min(window[0][sl]))
-            last = max(int(xp.max(window[1][sl])), first + 1)
+        first = int(xp.min(window[0][sl]))
+        last = max(int(xp.max(window[1][sl])), first + 1)
         s_mid = (xp.arange(first, last) + 0.5) * step
         points = origin[:, None, :] + s_mid[None, :, None] * direction[:, None, :]
         shape = points.shape[:2]

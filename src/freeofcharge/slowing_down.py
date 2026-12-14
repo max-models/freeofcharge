@@ -814,7 +814,7 @@ def sauter_trapped_electron_correction(surfaces: FluxSurfaces, plasma: Plasma):
         if surfaces.axisymmetric
         else surfaces.field_epsilon,
     )
-    return np.asarray(l31_coefficient(zeff, surfaces.trapped_fraction, nu))
+    return np.asarray(xp.to_numpy(l31_coefficient(zeff, surfaces.trapped_fraction, nu)))
 
 
 def start_cordey_trapped_electron_correction(surfaces: FluxSurfaces, plasma: Plasma):
@@ -832,7 +832,9 @@ def start_cordey_trapped_electron_correction(surfaces: FluxSurfaces, plasma: Pla
             stacklevel=2,
         )
     zeff = xp.to_numpy(plasma.zeff(surfaces.rho))
-    return np.asarray(start_cordey_fit(zeff, surfaces.inverse_aspect_ratio))
+    return np.asarray(
+        xp.to_numpy(start_cordey_fit(zeff, surfaces.inverse_aspect_ratio))
+    )
 
 
 def no_trapped_electron_correction(surfaces: FluxSurfaces, plasma: Plasma):
@@ -1145,7 +1147,7 @@ def slow_down(
             if trapped_electron_correction is None
             else trapped_electron_correction
         )
-        g = np.asarray(correction(surfaces, plasma))
+        g = np.asarray(xp.to_numpy(correction(surfaces, plasma)))
     j_net = j_fast * (1.0 - (1.0 - g) / zeff)
     total_births = float(np.sum(sums[:, 7]))
     return SlowingDown(

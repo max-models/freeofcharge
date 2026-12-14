@@ -38,7 +38,7 @@ import numpy as np
 import xarray as xr
 from methodcard import method
 from plasmacoll.units import to_array, to_unit
-from scipy.interpolate import RectBivariateSpline
+from scipy.interpolate import RectBivariateSpline, RegularGridInterpolator
 from simgeometry.grid import Grid
 from simgeometry.objects.polygon import Polygon
 
@@ -96,6 +96,7 @@ class _StarShapedPolygon:
 
     def __init__(self, vertices: np.ndarray, centre: tuple[float, float]) -> None:
         cx, cy = centre
+        vertices = np.asarray(vertices, dtype=float)
         x, y = vertices[:, 0], vertices[:, 1]
         if np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y) < 0.0:
             vertices = vertices[::-1]  # counter-clockwise
@@ -106,10 +107,10 @@ class _StarShapedPolygon:
         if not np.all(np.diff(theta) > 0.0):
             raise ValueError("the polygon is not star-shaped about the centre")
         self.centre = (float(cx), float(cy))
-        self._theta = xp.asarray(theta)
+        self._theta = np.asarray(theta, dtype=float)
         edge = np.roll(vertices, -1, axis=0) - vertices
-        self._ax, self._ay = xp.asarray(vertices[:, 0]), xp.asarray(vertices[:, 1])
-        self._ex, self._ey = xp.asarray(edge[:, 0]), xp.asarray(edge[:, 1])
+        self._ax, self._ay = np.asarray(vertices[:, 0]), np.asarray(vertices[:, 1])
+        self._ex, self._ey = np.asarray(edge[:, 0]), np.asarray(edge[:, 1])
 
     @classmethod
     def try_build(cls, vertices, centre) -> _StarShapedPolygon | None:
@@ -122,12 +123,18 @@ class _StarShapedPolygon:
     def contains(self, r, z):
         """Return whether the points are strictly inside (same shape as ``r``)."""
         cx, cy = self.centre
-        theta = xp.mod(xp.arctan2(z - cy, r - cx), 2.0 * np.pi)
+        # NumPy points stay on the host (the flux surfaces are geometry, cheaper
+        # there than in hundreds of tiny launches); CuPy points run on the GPU.
+        a = np if isinstance(r, np.ndarray) or isinstance(z, np.ndarray) else xp
+        theta_v = a.asarray(self._theta)
+        ax, ay = a.asarray(self._ax), a.asarray(self._ay)
+        ex, ey = a.asarray(self._ex), a.asarray(self._ey)
+        theta = a.mod(a.arctan2(z - cy, r - cx), 2.0 * np.pi)
         # edge k runs from vertex k to k + 1; angles below vertex 0 belong to the
         # closing edge from the last vertex
-        k = xp.searchsorted(self._theta, theta, side="right") - 1
-        k[k < 0] = self._theta.shape[0] - 1
-        return self._ex[k] * (z - self._ay[k]) - self._ey[k] * (r - self._ax[k]) > 0.0
+        k = a.searchsorted(theta_v, theta, side="right") - 1
+        k = a.where(k < 0, theta_v.shape[0] - 1, k)
+        return ex[k] * (z - ay[k]) - ey[k] * (r - ax[k]) > 0.0
 
 
 def effective_trapped_fraction(field_strength, weights) -> np.ndarray:
@@ -523,14 +530,44 @@ class Equilibrium:
         spline = RectBivariateSpline(r, z, psi, kx=3, ky=3)
         dpsi_dr = spline(r, z, dx=1)
         dpsi_dz = spline(r, z, dy=1)
+        values = np.stack([psi, dpsi_dr, dpsi_dz], axis=-1)
         self._interpolator = xp.scipy.interpolate.RegularGridInterpolator(
             (xp.asarray(r), xp.asarray(z)),
-            xp.asarray(np.stack([psi, dpsi_dr, dpsi_dz], axis=-1)),
+            xp.asarray(values),
+            method=method,
+            bounds_error=False,
+            fill_value=np.nan,
+        )
+        # the deposition only needs psi: a second interpolator of the flux alone
+        # moves a third of the values
+        self._psi_interpolator = xp.scipy.interpolate.RegularGridInterpolator(
+            (xp.asarray(r), xp.asarray(z)),
+            xp.asarray(psi),
+            method=method,
+            bounds_error=False,
+            fill_value=np.nan,
+        )
+        # The same interpolation on the host: the flux surfaces are geometry, a few
+        # hundred small points each, and are much faster on the host than in
+        # hundreds of tiny GPU launches.
+        self._host_interpolator = RegularGridInterpolator(
+            (r, z),
+            values,
+            method=method,
+            bounds_error=False,
+            fill_value=np.nan,
+        )
+        self._psi_host_interpolator = RegularGridInterpolator(
+            (r, z),
+            psi,
             method=method,
             bounds_error=False,
             fill_value=np.nan,
         )
         self._f_psi_n = xp.linspace(0.0, 1.0, len(self.f))
+        # the shells are geometry: cached per (rho_edges, resolution, field_points)
+        # so a scan that reuses an equilibrium computes them once
+        self._surface_cache: dict = {}
 
     r"""$\rho = \sqrt{\psi_n}$, the root of the normalised poloidal flux."""
 
@@ -667,7 +704,7 @@ class Equilibrium:
         $\mu_0 I_p = \oint \mathbf{B}_p \cdot d\mathbf{l}$ along the last closed
         surface, by the midpoint rule on its vertices; the sign follows $\psi$.
         """
-        vertices = np.asarray(self.boundary.vertices, dtype=float)
+        vertices = np.asarray(xp.to_numpy(self.boundary.vertices), dtype=float)
         closed = np.vstack([vertices, vertices[:1]])
         middle = 0.5 * (closed[1:] + closed[:-1])
         step = np.diff(closed, axis=0)
@@ -731,13 +768,75 @@ class Equilibrium:
         values = self._interpolator(xp.stack([r.ravel(), z.ravel()], axis=-1))
         return [values[:, k].reshape(r.shape) for k in range(3)]
 
+    def _evaluate_host(self, r, z):
+        """Return ``(psi, dpsi_dr, dpsi_dz)`` on the host (NumPy)."""
+        r = np.asarray(r, dtype=float)
+        z = np.asarray(z, dtype=float)
+        values = self._host_interpolator(np.stack([r.ravel(), z.ravel()], axis=-1))
+        return [values[:, k].reshape(r.shape) for k in range(3)]
+
+    def _psi_at(self, r, z):
+        """Return psi at ``(r, z)`` on the array backend."""
+        r = xp.asarray(r, dtype=float)
+        z = xp.asarray(z, dtype=float)
+        values = self._psi_interpolator(xp.stack([r.ravel(), z.ravel()], axis=-1))
+        return values.reshape(r.shape)
+
+    def _psi_host_at(self, r, z):
+        """Return psi at ``(r, z)`` on the host."""
+        r = np.asarray(r, dtype=float)
+        z = np.asarray(z, dtype=float)
+        values = self._psi_host_interpolator(np.stack([r.ravel(), z.ravel()], axis=-1))
+        return values.reshape(r.shape)
+
+    def psi_normalized_host(self, r, z):
+        r"""Return $\psi_n$ at ``(r, z)`` on the host."""
+        psi = self._psi_host_at(r, z)
+        return (psi - self.psi_axis) / (self.psi_boundary - self.psi_axis)
+
+    def rho_host(self, r, z):
+        r"""Return $\rho$ at ``(r, z)`` on the host."""
+        return np.sqrt(np.maximum(self.psi_normalized_host(r, z), 0.0))
+
+    def inside_host(self, r, z):
+        """Return whether the points are inside the last closed surface, on the host."""
+        r = np.asarray(r, dtype=float)
+        z = np.asarray(z, dtype=float)
+        if self._fast_boundary is not None:
+            return self._fast_boundary.contains(r, z)
+        return self.boundary.contains_points(np.stack([r.ravel(), z.ravel()])).reshape(
+            r.shape
+        )
+
+    def inside_wall_host(self, r, z):
+        """Return whether the points are inside the first wall, on the host."""
+        r = np.asarray(r, dtype=float)
+        z = np.asarray(z, dtype=float)
+        if self.wall is None:
+            return np.ones(r.shape, dtype=bool)
+        if self._fast_wall is not None:
+            return self._fast_wall.contains(r, z)
+        return self.wall.contains_points(np.stack([r.ravel(), z.ravel()])).reshape(
+            r.shape
+        )
+
+    def magnetic_field_host(self, r, z):
+        r"""Return $(B_R, B_Z, B_\varphi)$ at ``(r, z)`` on the host [T]."""
+        psi, dpsi_dr, dpsi_dz = self._evaluate_host(r, z)
+        r = np.asarray(r, dtype=float)
+        psi_n = (psi - self.psi_axis) / (self.psi_boundary - self.psi_axis)
+        f = np.interp(np.clip(psi_n, 0.0, 1.0), np.linspace(0, 1, len(self.f)), self.f)
+        return -dpsi_dz / r, dpsi_dr / r, f / r
+
     def psi(self, r, z):
         r"""Return $\psi$ at ``(r, z)`` (NaN outside the grid)."""
-        return self._evaluate(r, z)[0]
+        return self._psi_at(r, z)
 
     def psi_normalized(self, r, z):
         r"""Return $\psi_n$ at ``(r, z)``."""
-        return (self.psi(r, z) - self.psi_axis) / (self.psi_boundary - self.psi_axis)
+        return (self._psi_at(r, z) - self.psi_axis) / (
+            self.psi_boundary - self.psi_axis
+        )
 
     @method(
         equations={
@@ -837,7 +936,7 @@ class Equilibrium:
     # ------------------------------------------------------------------
 
     def flux_surface(
-        self, psi_n: float, points: int = 256, iterations: int = 60
+        self, psi_n: float, points: int = 256, iterations: int = 30
     ) -> np.ndarray:
         r"""Return the surface $\psi_n$ = ``psi_n`` as vertices ``(points, 2)`` in $(R, Z)$.
 
@@ -845,40 +944,51 @@ class Equilibrium:
         surface must be star-shaped about the axis and $\psi_n$ must increase
         along every ray up to it.
         """
-        theta = xp.linspace(0.0, 2.0 * np.pi, points, endpoint=False)
-        cos_t, sin_t = xp.cos(theta), xp.sin(theta)
+        return self._surface_vertices([psi_n], points, iterations)[0]
+
+    def _surface_vertices(self, psi_n, points: int = 256, iterations: int = 30):
+        r"""Return the surfaces of ``psi_n`` at once, shape ``(len(psi_n), points, 2)``.
+
+        The bisection runs for all surfaces together on the host: one
+        interpolation per iteration instead of one launch per surface.
+        """
+        psi_n = np.atleast_1d(np.asarray(psi_n, dtype=float))[:, None]
+        theta = np.linspace(0.0, 2.0 * np.pi, points, endpoint=False)
+        cos_t, sin_t = np.cos(theta), np.sin(theta)
         r0, z0 = self.axis
         lower, upper = self.grid.lower_bound, self.grid.upper_bound
         big = 1.0e30
-        reach_r = xp.where(
-            cos_t > 0, (upper[0] - r0) / xp.where(cos_t > 0, cos_t, 1), big
+        reach_r = np.where(
+            cos_t > 0, (upper[0] - r0) / np.where(cos_t > 0, cos_t, 1), big
         )
-        reach_r = xp.minimum(
+        reach_r = np.minimum(
             reach_r,
-            xp.where(cos_t < 0, (lower[0] - r0) / xp.where(cos_t < 0, cos_t, 1), big),
+            np.where(cos_t < 0, (lower[0] - r0) / np.where(cos_t < 0, cos_t, 1), big),
         )
-        reach_z = xp.where(
-            sin_t > 0, (upper[1] - z0) / xp.where(sin_t > 0, sin_t, 1), big
+        reach_z = np.where(
+            sin_t > 0, (upper[1] - z0) / np.where(sin_t > 0, sin_t, 1), big
         )
-        reach_z = xp.minimum(
+        reach_z = np.minimum(
             reach_z,
-            xp.where(sin_t < 0, (lower[1] - z0) / xp.where(sin_t < 0, sin_t, 1), big),
+            np.where(sin_t < 0, (lower[1] - z0) / np.where(sin_t < 0, sin_t, 1), big),
         )
-        high = 0.999999 * xp.minimum(reach_r, reach_z)
-        if bool(
-            xp.any(self.psi_normalized(r0 + high * cos_t, z0 + high * sin_t) < psi_n)
-        ):
-            raise ValueError(f"the surface psi_n = {psi_n} leaves the grid")
-        low = xp.zeros_like(high)
+        high = np.ones_like(psi_n) * (0.999999 * np.minimum(reach_r, reach_z))
+        probe = self.psi_normalized_host(r0 + high * cos_t, z0 + high * sin_t)
+        if np.any(probe < psi_n):
+            raise ValueError(
+                f"the surface psi_n = {float(np.max(psi_n[probe < psi_n]))} "
+                "leaves the grid"
+            )
+        low = np.zeros_like(high)
         for _ in range(iterations):
             mid = 0.5 * (low + high)
-            above = self.psi_normalized(r0 + mid * cos_t, z0 + mid * sin_t) >= psi_n
-            high = xp.where(above, mid, high)
-            low = xp.where(above, low, mid)
+            above = (
+                self.psi_normalized_host(r0 + mid * cos_t, z0 + mid * sin_t) >= psi_n
+            )
+            high = np.where(above, mid, high)
+            low = np.where(above, low, mid)
         distance = 0.5 * (low + high)
-        return xp.to_numpy(
-            xp.stack([r0 + distance * cos_t, z0 + distance * sin_t], axis=1)
-        )
+        return np.stack([r0 + distance * cos_t, z0 + distance * sin_t], axis=-1)
 
     @method(
         equations={
@@ -903,48 +1013,57 @@ class Equilibrium:
         ``field_points`` points on the surface through each shell centre.
         """
         rho_edges = np.asarray(rho_edges, dtype=float)
-        vertices = self.boundary.vertices
+        key = (rho_edges.tobytes(), resolution, field_points)
+        cached = self._surface_cache.get(key)
+        if cached is not None:
+            return cached
+        vertices = np.asarray(xp.to_numpy(self.boundary.vertices), dtype=float)
         r_lo, z_lo = vertices.min(axis=0)
         r_hi, z_hi = vertices.max(axis=0)
         dr = (r_hi - r_lo) / resolution
         dz = (z_hi - z_lo) / resolution
-        rc = xp.asarray(r_lo + dr * (np.arange(resolution) + 0.5))
-        zc = xp.asarray(z_lo + dz * (np.arange(resolution) + 0.5))
-        rr, zz = xp.meshgrid(rc, zc, indexing="ij")
+        rc = r_lo + dr * (np.arange(resolution) + 0.5)
+        zc = z_lo + dz * (np.arange(resolution) + 0.5)
+        rr, zz = np.meshgrid(rc, zc, indexing="ij")
         rr, zz = rr.ravel(), zz.ravel()
-        shells = FluxSurfaces(rho_edges, np.zeros(0), np.zeros(0), np.zeros(0))
-        index = xp.where(self.inside(rr, zz), shells.shell_index(self.rho(rr, zz)), -1)
         n_shells = len(rho_edges) - 1
-        sums = xp.algorithms.segment_sum(
-            xp.stack([2.0 * np.pi * rr * dr * dz, xp.full(rr.shape, dr * dz)], axis=-1),
-            index,
-            n_shells,
+        # the whole geometry stays on the host: it is small, and on a GPU the
+        # per-surface bisection would be hundreds of tiny launches
+        rho = self.rho_host(rr, zz)
+        shell = np.searchsorted(rho_edges, rho, side="right") - 1
+        valid = self.inside_host(rr, zz) & (shell >= 0) & (shell < n_shells)
+        index = np.where(valid, shell, 0)
+        sums = np.stack(
+            [
+                np.bincount(
+                    index[valid],
+                    weights=(2.0 * np.pi * rr * dr * dz)[valid],
+                    minlength=n_shells,
+                ),
+                np.bincount(
+                    index[valid],
+                    weights=np.full(int(valid.sum()), dr * dz),
+                    minlength=n_shells,
+                ),
+            ],
+            axis=-1,
         )
         centres = 0.5 * (rho_edges[1:] + rho_edges[:-1])
-        epsilon = np.empty(n_shells)
-        major = np.empty(n_shells)
-        q = np.empty(n_shells)
-        strength = np.empty((n_shells, field_points))
-        weight = np.empty((n_shells, field_points))
-        for k, rho in enumerate(centres):
-            surface = self.flux_surface(rho**2, points=field_points)
-            r_min, r_max = surface[:, 0].min(), surface[:, 0].max()
-            epsilon[k] = (r_max - r_min) / (r_max + r_min)
-            major[k] = 0.5 * (r_max + r_min)
-            b_r, b_z, b_phi = (
-                xp.to_numpy(b)
-                for b in self.magnetic_field(surface[:, 0], surface[:, 1])
-            )
-            b_pol = np.hypot(b_r, b_z)
-            # arc length of each point: half the distance between its neighbours
-            arc = 0.5 * np.hypot(
-                *(np.roll(surface, -1, axis=0) - np.roll(surface, 1, axis=0)).T
-            )
-            strength[k] = np.sqrt(b_pol**2 + b_phi**2)
-            weight[k] = arc / b_pol / np.sum(arc / b_pol)
-            q[k] = np.sum(arc * np.abs(b_phi) / (surface[:, 0] * b_pol)) / (2.0 * np.pi)
-        sums = xp.to_numpy(sums)
-        return FluxSurfaces(
+        surfaces = self._surface_vertices(centres**2, field_points)
+        r, z = surfaces[..., 0], surfaces[..., 1]
+        b_r, b_z, b_phi = self.magnetic_field_host(r, z)
+        b_pol = np.hypot(b_r, b_z)
+        # arc length of each point: half the distance between its neighbours
+        edge = np.roll(surfaces, -1, axis=1) - np.roll(surfaces, 1, axis=1)
+        arc = 0.5 * np.hypot(edge[..., 0], edge[..., 1])
+        r_min, r_max = r.min(axis=1), r.max(axis=1)
+        epsilon = (r_max - r_min) / (r_max + r_min)
+        major = 0.5 * (r_max + r_min)
+        strength = np.hypot(b_pol, b_phi)
+        weight = arc / b_pol
+        weight /= weight.sum(axis=1, keepdims=True)
+        q = np.sum(arc * np.abs(b_phi) / (r * b_pol), axis=1) / (2.0 * np.pi)
+        result = FluxSurfaces(
             rho_edges,
             sums[:, 0],
             sums[:, 1],
@@ -954,6 +1073,10 @@ class Equilibrium:
             safety_factor=q,
             major_radius=major,
         )
+        if len(self._surface_cache) >= 8:
+            self._surface_cache.clear()
+        self._surface_cache[key] = result
+        return result
 
 
 @method(

@@ -239,6 +239,16 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The GPU path is used end to end: `slow_down` no longer converts CuPy results with
+  `np.asarray` in the trapped-electron corrections, and the wall in `deposit` no longer
+  turns off the step window, so only the steps that can lie in the equilibrium's box are
+  traced (with and without a wall; the results are unchanged). `Equilibrium.psi` and
+  `rho` interpolate the flux alone instead of the flux and both gradients. The flux
+  surfaces are computed on the host, all shells at once, and cached per
+  `(rho_edges, resolution, field_points)`; the pitch modes are batched over shells and
+  cached on the surfaces. On the ITER-like case (5000 markers, 2 cm steps) the deposition
+  is about 50 times faster on the GPU than with NumPy, the slowing down about 10 times
+  (warm); `benchmarks/gpu/benchmark.py --compare` prints the stages.
 - `NeutralBeam.from_dataset` reads takeout's beam-marker layout (`takeout.beam_markers`, the
   new `markers` extra), checked on reading; markers in the beamline frame are placed with a
   `takeout.Placement` (`placement=`, in a parameter file `origin`, `direction`, `up` and
