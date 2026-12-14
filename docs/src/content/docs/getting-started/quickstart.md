@@ -49,7 +49,7 @@ driven current 0.59 MA
 
 It runs in a few seconds on a laptop.
 
-The physical settings take astropy Quantities (`pip install astropy`), strings such as
+The physical settings take astropy Quantities (`uv add astropy`), strings such as
 `"20 keV"` (as in a configuration file) or plain numbers in the documented units: SI, eV
 for energies and temperatures (which may also be given in K) and rad for angles, so
 `Plasma.parabolic(1e20, 2e4, ...)` is the same plasma. A value of the wrong dimension
