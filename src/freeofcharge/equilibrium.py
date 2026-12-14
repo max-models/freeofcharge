@@ -935,17 +935,6 @@ class Equilibrium:
     # Flux surfaces
     # ------------------------------------------------------------------
 
-    def flux_surface(
-        self, psi_n: float, points: int = 256, iterations: int = 30
-    ) -> np.ndarray:
-        r"""Return the surface $\psi_n$ = ``psi_n`` as vertices ``(points, 2)`` in $(R, Z)$.
-
-        Bisection along rays from the axis to the edge of the grid, so the
-        surface must be star-shaped about the axis and $\psi_n$ must increase
-        along every ray up to it.
-        """
-        return self._surface_vertices([psi_n], points, iterations)[0]
-
     def _surface_vertices(self, psi_n, points: int = 256, iterations: int = 30):
         r"""Return the surfaces of ``psi_n`` at once, shape ``(len(psi_n), points, 2)``.
 
@@ -989,6 +978,17 @@ class Equilibrium:
             low = np.where(above, low, mid)
         distance = 0.5 * (low + high)
         return np.stack([r0 + distance * cos_t, z0 + distance * sin_t], axis=-1)
+
+    def flux_surface(
+        self, psi_n: float, points: int = 256, iterations: int = 30
+    ) -> np.ndarray:
+        r"""Return the surface $\psi_n$ = ``psi_n`` as vertices ``(points, 2)`` in $(R, Z)$.
+
+        Bisection along rays from the axis to the edge of the grid, so the
+        surface must be star-shaped about the axis and $\psi_n$ must increase
+        along every ray up to it.
+        """
+        return self._surface_vertices([psi_n], points, iterations)[0]
 
     @method(
         equations={
