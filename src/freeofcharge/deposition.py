@@ -532,8 +532,8 @@ def deposit(
         s_mid = (xp.arange(first, last) + 0.5) * step
         points = origin[:, None, :] + s_mid[None, :, None] * direction[:, None, :]
         shape = points.shape[:2]
+        hit_s = xp.full(origin.shape[0], xp.inf)
         if exact:
-            hit_s = xp.full(origin.shape[0], xp.inf)
             if wall_surface is not None:
                 wall_intervals = _surface_intervals(
                     wall_surface, xp.transpose(origin), xp.transpose(direction), length
