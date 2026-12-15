@@ -47,13 +47,20 @@ def test_radial_pencil_matches_the_slab_attenuation(equilibrium):
     sigma, ne = 2.0e-20, 5e19
     beam = pencil([R0 + A + 0.3, 0.0, 0.0], [-1.0, 0.0, 0.0])
     result = deposit(
-        beam, equilibrium, flat_plasma(ne), ConstantStopping(sigma), step=1e-3, seed=1
+        beam, equilibrium, flat_plasma(ne), ConstantStopping(sigma), step=0.05, seed=1
     )
     chord = (R0 + A) - R_INNER  # the line stops at the inboard wall
     tau = ne * sigma * chord
-    assert -np.log(result.shine_through_fraction) == pytest.approx(tau, rel=2e-3)
+    # the revolved boundary polygon approximates the flux surface (256 vertices)
+    assert -np.log(result.shine_through_fraction) == pytest.approx(tau, rel=1e-4)
     assert result.absorbed_power + result.shine_through_power == pytest.approx(
         result.injected_power, rel=1e-12
+    )
+    coarse = deposit(
+        beam, equilibrium, flat_plasma(ne), ConstantStopping(sigma), step=0.5, seed=1
+    )
+    assert coarse.shine_through_fraction == pytest.approx(
+        result.shine_through_fraction, rel=1e-10
     )
 
 
@@ -75,11 +82,11 @@ def test_without_a_wall_the_line_crosses_the_plasma_twice():
     sigma, ne = 1.0e-20, 5e19
     beam = pencil([R0 + A + 0.3, 0.0, 0.0], [-1.0, 0.0, 0.0])
     result = deposit(
-        beam, equilibrium, flat_plasma(ne), ConstantStopping(sigma), step=1e-3
+        beam, equilibrium, flat_plasma(ne), ConstantStopping(sigma), step=0.05
     )
     assert result.wall_hits is None
     tau = ne * sigma * 2 * ((R0 + A) - R_INNER)
-    assert -np.log(result.shine_through_fraction) == pytest.approx(tau, rel=2e-3)
+    assert -np.log(result.shine_through_fraction) == pytest.approx(tau, rel=1e-4)
 
 
 def test_births_sample_the_deposition_profile(equilibrium):
@@ -169,10 +176,10 @@ def test_deposition_matches_the_ray_casting_reference():
         origin, direction, 1e6, 16.5e6, width=0.3, divergence=0.005, markers=200, seed=1
     )
     dep = deposit(beam, equilibrium, plasma, step=0.02, births_per_marker=1, seed=2)
-    assert dep.shine_through_power == pytest.approx(13792.142487461126, rel=1e-12)
-    assert dep.absorbed_power == pytest.approx(16486207.857512536, rel=1e-12)
+    assert dep.shine_through_power == pytest.approx(13789.559891159373, rel=1e-12)
+    assert dep.absorbed_power == pytest.approx(16486210.440108838, rel=1e-12)
     assert float(np.asarray(dep.birth_rate)[10]) == pytest.approx(
-        2.692815512522941e18, rel=1e-12
+        2.692562296442419e18, rel=1e-12
     )
 
 
