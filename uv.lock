@@ -7470,7 +7470,7 @@ wheels = [
 [[package]]
 name = "simgeometry"
 version = "0.2.1"
-source = { git = "https://github.com/max-models/simgeometry?branch=devel#251a66cbbaadf6ba79fdc30cbfad39000683fc41" }
+source = { git = "https://github.com/max-models/simgeometry?branch=devel#dda0972b1b78b2cb45ed8d3699cbe70c052fe19b" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },

@@ -30,6 +30,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 import cunumpy as xp
 import numpy as np
@@ -39,6 +40,11 @@ from methodcard import method
 from plasmacoll import ParticleArrays, make_rng
 from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
 from plasmacoll.units import to_unit
+
+try:
+    from simgeometry import RevolvedPolygon
+except ImportError:  # simgeometry before the polygon's analytic crossings
+    RevolvedPolygon = None  # type: ignore[assignment, misc]
 
 from freeofcharge.beam import NeutralBeam
 from freeofcharge.equilibrium import (
@@ -382,6 +388,56 @@ def _step_window(positions, directions, equilibrium, step: float, n_steps: int):
     return first, last
 
 
+def _surface_intervals(surface, origin, direction, length, max_crossings=8):
+    """The inside intervals of straight lines through a revolved surface.
+
+    Returns a list of ``(entry, exit)`` pairs, each arrays over the lines [m]; an
+    interval is absent (``nan``) where the line is not inside. The crossings are
+    analytic (`RevolvedPolygon.crossings`) and the search is restarted just past
+    each hit, so every interval along a line is found.
+    """
+    n = origin.shape[1]
+    inside = xp.asarray(surface.contains_points(origin), dtype=bool)
+    entry = xp.where(inside, 0.0, xp.nan)
+    base = xp.zeros(n)
+    active = xp.ones(n, dtype=bool)
+    intervals: list[tuple[Any, Any]] = []
+    end = origin + length * direction
+    for _ in range(max_crossings):
+        if not bool(xp.any(active)):
+            break
+        start = origin + base[None, :] * direction
+        result = surface.crossings(start, end)
+        hit = xp.asarray(result.hit, dtype=bool) & active
+        if not bool(xp.any(hit)):
+            break
+        fraction = xp.asarray(result.fraction, dtype=float)
+        s_hit = base + fraction * (length - base)
+        closing = hit & inside
+        if bool(xp.any(closing)):
+            intervals.append((entry, xp.where(closing, s_hit, xp.nan)))
+        opening = hit & ~inside
+        entry = xp.where(opening, s_hit, entry)
+        inside = xp.where(hit, ~inside, inside)
+        base = xp.where(hit, s_hit + 1.0e-9 * length, base)
+        active = hit & (s_hit < (1.0 - 1.0e-8) * length)
+    if bool(xp.any(inside)):
+        intervals.append((entry, xp.where(inside, length, xp.nan)))
+    return intervals
+
+
+def _revolved_surface(equilibrium, name: str):
+    """A `RevolvedPolygon` of the equilibrium's boundary or wall, or None."""
+    polygon = getattr(equilibrium, name, None)
+    vertices = getattr(polygon, "vertices", None)
+    if vertices is None or RevolvedPolygon is None:
+        return None
+    try:
+        return RevolvedPolygon(xp.to_numpy(vertices))
+    except ValueError:
+        return None
+
+
 @method(
     equations={
         "attenuation": r"\frac{dI}{ds} = -n_e\,\sigma_s\, I \quad\Rightarrow\quad I = w\, e^{-\tau}, \qquad \tau(s) = \int_0^s n_e \sigma_s\, ds'",
@@ -456,6 +512,11 @@ def deposit(
     energies = beam.energies
     # the energy of one atomic mass unit at the atoms' speed, whatever their mass
     energy_per_amu = energies * (ATOMIC_MASS / beam.mass)
+    boundary_surface = _revolved_surface(equilibrium, "boundary")
+    wall_surface = (
+        _revolved_surface(equilibrium, "wall") if equilibrium.has_wall else None
+    )
+    exact = boundary_surface is not None
 
     tallies = xp.zeros((n_shells, 2))
     totals = xp.zeros(2)  # absorbed and shine-through power [W]
@@ -475,40 +536,108 @@ def deposit(
         s_mid = (xp.arange(first, last) + 0.5) * step
         points = origin[:, None, :] + s_mid[None, :, None] * direction[:, None, :]
         shape = points.shape[:2]
-
-        if equilibrium.has_wall:
-            in_wall = equilibrium.inside_wall_at(points)
-            entered = xp.cumsum(in_wall, axis=1) > 0
-            leaving = entered & ~in_wall
-            alive = xp.cumsum(leaving, axis=1) == 0
-            has_hit = xp.any(leaving, axis=1)
-            hit_step = xp.argmax(leaving, axis=1)
-        else:
+        hit_s = xp.full(origin.shape[0], xp.inf)
+        if exact:
+            if wall_surface is not None:
+                wall_intervals = _surface_intervals(
+                    wall_surface, xp.transpose(origin), xp.transpose(direction), length
+                )
+                if wall_intervals:
+                    _, exit = wall_intervals[0]
+                    hit_s = xp.where(
+                        xp.isfinite(exit) & (exit < (1.0 - 1.0e-12) * length),
+                        exit,
+                        xp.inf,
+                    )
+            has_hit = xp.isfinite(hit_s)
+            boundary_intervals = _surface_intervals(
+                boundary_surface,
+                xp.transpose(origin),
+                xp.transpose(direction),
+                length,
+            )
+            total_overlap = xp.zeros(shape)
+            offset_weighted = xp.zeros(shape)
+            step_start = (first + xp.arange(shape[1])) * step
+            for entry_s, exit_s in boundary_intervals:
+                entry_s = xp.where(has_hit, xp.minimum(entry_s, hit_s), entry_s)
+                exit_s = xp.where(has_hit, xp.minimum(exit_s, hit_s), exit_s)
+                active_interval = xp.isfinite(entry_s) & (exit_s > entry_s)
+                if not bool(xp.any(active_interval)):
+                    continue
+                left = xp.maximum(step_start[None, :], entry_s[:, None])
+                right = xp.minimum((step_start + step)[None, :], exit_s[:, None])
+                overlap = xp.where(
+                    active_interval[:, None], xp.maximum(right - left, 0.0), 0.0
+                )
+                total_overlap += overlap
+                offset_weighted += overlap * xp.where(
+                    active_interval[:, None],
+                    0.5 * (left + right) - step_start[None, :],
+                    0.0,
+                )
+            offset = xp.where(
+                total_overlap > 0.0,
+                offset_weighted / xp.where(total_overlap > 0.0, total_overlap, 1.0),
+                0.0,
+            )
+            inside = total_overlap > 0.0
+            row, col = xp.nonzero(inside)
+            clipped = (
+                origin[:, None, :]
+                + (step_start[None, :] + offset)[..., None] * direction[:, None, :]
+            )
+            rho = xp.minimum(equilibrium.rho_at(clipped[row, col]), 1.0)
+            ne = plasma.electron_density(rho)
+            sigma = stopping(
+                energy_per_amu[sl][row],
+                ne,
+                plasma.electron_temperature(rho),
+                plasma.ion_densities(rho),
+                plasma.ion_mass_numbers,
+                plasma.ion_charges,
+            )
+            dtau = xp.zeros(shape)
+            dtau[row, col] = ne * sigma * total_overlap[row, col]
+            tau = xp.cumsum(dtau, axis=1)
             alive = xp.ones(shape, dtype=bool)
-            has_hit = xp.zeros(shape[0], dtype=bool)
             hit_step = xp.zeros(shape[0], dtype=int)
-
-        both = getattr(equilibrium, "rho_and_inside_at", None)
-        if both is None:
-            row, col = xp.nonzero(equilibrium.inside_at(points) & alive)
-            rho = equilibrium.rho_at(points[row, col])
         else:
-            # one evaluation for both where the equilibrium offers it
-            rho_all, inside = both(points)
-            row, col = xp.nonzero(inside & alive)
-            rho = rho_all[row, col]
-        ne = plasma.electron_density(rho)
-        sigma = stopping(
-            energy_per_amu[sl][row],
-            ne,
-            plasma.electron_temperature(rho),
-            plasma.ion_densities(rho),
-            plasma.ion_mass_numbers,
-            plasma.ion_charges,
-        )
-        dtau = xp.zeros(shape)
-        dtau[row, col] = ne * sigma * step
-        tau = xp.cumsum(dtau, axis=1)
+            if equilibrium.has_wall:
+                in_wall = equilibrium.inside_wall_at(points)
+                entered = xp.cumsum(in_wall, axis=1) > 0
+                leaving = entered & ~in_wall
+                alive = xp.cumsum(leaving, axis=1) == 0
+                has_hit = xp.any(leaving, axis=1)
+                hit_step = xp.argmax(leaving, axis=1)
+            else:
+                alive = xp.ones(shape, dtype=bool)
+                has_hit = xp.zeros(shape[0], dtype=bool)
+                hit_step = xp.zeros(shape[0], dtype=int)
+
+            both = getattr(equilibrium, "rho_and_inside_at", None)
+            if both is None:
+                row, col = xp.nonzero(equilibrium.inside_at(points) & alive)
+                rho = equilibrium.rho_at(points[row, col])
+            else:
+                # one evaluation for both where the equilibrium offers it
+                rho_all, inside = both(points)
+                row, col = xp.nonzero(inside & alive)
+                rho = rho_all[row, col]
+            ne = plasma.electron_density(rho)
+            sigma = stopping(
+                energy_per_amu[sl][row],
+                ne,
+                plasma.electron_temperature(rho),
+                plasma.ion_densities(rho),
+                plasma.ion_mass_numbers,
+                plasma.ion_charges,
+            )
+            dtau = xp.zeros(shape)
+            dtau[row, col] = ne * sigma * step
+            tau = xp.cumsum(dtau, axis=1)
+            total_overlap = xp.full(shape, step)
+            offset = xp.zeros(shape)
         tau_before = tau - dtau
         absorbed = weight[:, None] * (xp.exp(-tau_before) - xp.exp(-tau))
         shell = xp.clip(
@@ -537,9 +666,13 @@ def deposit(
 
         if equilibrium.has_wall:
             hits = xp.nonzero(has_hit)[0]
+            if exact:
+                hit_positions = origin[hits] + hit_s[hits][:, None] * direction[hits]
+            else:
+                hit_positions = points[hits, hit_step[hits]]
             hit_parts.append(
                 (
-                    points[hits, hit_step[hits]],
+                    hit_positions,
                     beam.markers.velocities[sl][hits],
                     (weight * (1.0 - stopped))[hits],
                 )
@@ -553,13 +686,19 @@ def deposit(
                 dtau[absorbing],
                 tau_before[absorbing],
             )
+            overlap_a = total_overlap[absorbing]
+            offset_a = offset[absorbing]
             for _ in range(births_per_marker):
                 u = xp.asarray(rng.random(int(absorbing.shape[0])))
                 target = -xp.log1p(-u * stopped[absorbing])
                 k = xp.argmax(tau_a >= target[:, None], axis=1)
                 rows = xp.arange(int(absorbing.shape[0]))
                 fraction = (target - before_a[rows, k]) / dtau_a[rows, k]
-                distance = (first + k + fraction) * step
+                distance = (
+                    (first + k) * step
+                    + offset_a[rows, k]
+                    + fraction * overlap_a[rows, k]
+                )
                 birth_parts.append(
                     (
                         origin[absorbing] + distance[:, None] * direction[absorbing],
