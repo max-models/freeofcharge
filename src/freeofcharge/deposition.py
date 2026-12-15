@@ -40,7 +40,11 @@ from methodcard import method
 from plasmacoll import ParticleArrays, make_rng
 from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
 from plasmacoll.units import to_unit
-from simgeometry import RevolvedPolygon
+
+try:
+    from simgeometry import RevolvedPolygon
+except ImportError:  # simgeometry before the polygon's analytic crossings
+    RevolvedPolygon = None  # type: ignore[assignment, misc]
 
 from freeofcharge.beam import NeutralBeam
 from freeofcharge.equilibrium import (
@@ -426,7 +430,7 @@ def _revolved_surface(equilibrium, name: str):
     """A `RevolvedPolygon` of the equilibrium's boundary or wall, or None."""
     polygon = getattr(equilibrium, name, None)
     vertices = getattr(polygon, "vertices", None)
-    if vertices is None:
+    if vertices is None or RevolvedPolygon is None:
         return None
     try:
         return RevolvedPolygon(xp.to_numpy(vertices))
@@ -567,8 +571,10 @@ def deposit(
                     active_interval[:, None], xp.maximum(right - left, 0.0), 0.0
                 )
                 total_overlap += overlap
-                offset_weighted += overlap * (
-                    0.5 * (left + right) - step_start[None, :]
+                offset_weighted += overlap * xp.where(
+                    active_interval[:, None],
+                    0.5 * (left + right) - step_start[None, :],
+                    0.0,
                 )
             offset = xp.where(
                 total_overlap > 0.0,
