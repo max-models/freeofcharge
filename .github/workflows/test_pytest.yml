@@ -14,6 +14,9 @@ env:
   # A PR to main or a push to main (the release) uses PyPI versions only; devel uses the
   # devel branches from [tool.uv.sources].
   UV_NO_SOURCES: ${{ (github.base_ref || github.ref_name) == 'main' }}
+  # gvec's default -march=native makes wheels built on one runner and restored from the
+  # uv cache on another crash with an illegal instruction; build for baseline x86-64.
+  CMAKE_ARGS: -DGVEC_ADD_COMPILE_FLAGS_MACHINE=-march=x86-64
 
 jobs:
   pytest:
@@ -32,6 +35,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
+          cache-suffix: portable-gvec
 
       - name: Install the GVEC build dependencies (GVEC has no Linux wheel)
         run: sudo apt-get update && sudo apt-get install -y gfortran cmake libblas-dev liblapack-dev libnetcdf-dev libnetcdff-dev
@@ -63,6 +67,7 @@ jobs:
         with:
           python-version: "3.13"
           enable-cache: true
+          cache-suffix: portable-gvec
 
       - name: Install the GVEC build dependencies (GVEC has no Linux wheel)
         run: sudo apt-get update && sudo apt-get install -y gfortran cmake libblas-dev liblapack-dev libnetcdf-dev libnetcdff-dev
@@ -94,6 +99,7 @@ jobs:
         with:
           python-version: "3.12"
           enable-cache: true
+          cache-suffix: portable-gvec
 
       - name: Install the GVEC and Struphy build dependencies (gfortran for both)
         run: sudo apt-get update && sudo apt-get install -y gfortran cmake libblas-dev liblapack-dev libnetcdf-dev libnetcdff-dev
