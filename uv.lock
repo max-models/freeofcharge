@@ -560,7 +560,7 @@ wheels = [
 [[package]]
 name = "beamtracer"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/beamtracer?branch=devel#63cf3892bde24d05cc404e5e22a03fe9818e3b72" }
+source = { git = "https://github.com/max-models/beamtracer?branch=devel#3c788f896649bb6494ed30ae4dd5a7f2efe958ae" }
 dependencies = [
     { name = "astropy", version = "6.1.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "astropy", version = "8.0.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
