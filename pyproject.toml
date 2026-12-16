@@ -54,7 +54,7 @@ optional-dependencies.chain = [
   # the beamline from the grid to the port (freeofcharge.beamline)
   "beamtracer>=0.1.0",
   "freeofcharge[markers]",
-  "plasma-carafe>=0.1.0",
+  "globalplasma>=0.1.0",
 ]
 optional-dependencies.coils = [ "plasma-plots>=0.2.3" ]
 optional-dependencies.cr = [ "opencr" ]
@@ -112,7 +112,7 @@ plasma-plots = { git = "https://github.com/max-models/plasma-plots", branch = "d
 plasmacoll = { git = "https://github.com/max-models/plasmacoll", branch = "devel" }
 simgeometry = { git = "https://github.com/max-models/simgeometry", branch = "devel" }
 takeout = { git = "https://github.com/max-models/takeout", branch = "devel" }
-plasma-carafe = { git = "https://github.com/max-models/carafe", branch = "devel" }
+globalplasma = { git = "https://github.com/max-models/globalplasma", branch = "devel" }
 scope-profiler = { git = "https://github.com/max-models/scope-profiler", branch = "devel" }
 
 [tool.ruff]

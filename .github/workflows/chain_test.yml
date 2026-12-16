@@ -61,7 +61,7 @@ jobs:
       # The latest releases, unpinned: no uv.lock and no [tool.uv.sources]. tree-d-3d has
       # no PyPI release, so the optics stage is skipped and the beam line takes a fixed
       # divergence; neither have beamtracer and takeout, so the beamline chain is skipped.
-      # carafe has none yet under its new name, plasma-carafe: until it has, the
+      # globalplasma has no release yet: until it has, the
       # injector chain is skipped too.
       - name: Install the latest PyPI releases
         if: matrix.flavour == 'pypi'
@@ -70,8 +70,8 @@ jobs:
         run: |
           uv venv
           uv pip install --refresh -e . pytest
-          if ! uv pip install --refresh plasma-carafe; then
-            echo "::warning::plasma-carafe is not on PyPI: the injector chain is skipped"
+          if ! uv pip install --refresh globalplasma; then
+            echo "::warning::globalplasma is not on PyPI: the injector chain is skipped"
           fi
 
       # The devel branches from [tool.uv.sources], at their latest commits.
@@ -94,7 +94,7 @@ jobs:
               echo "Triggered by the release of $PACKAGE $VERSION."
             fi
             echo '```'
-            uv pip freeze | grep -E '^(beamtracer|cunumpy|freeofcharge|maybempi|mpiarray|plasmacoll|scope-profiler|simgeometry|takeout|tree-d-3d|plasma-carafe)( |=|@)'
+            uv pip freeze | grep -E '^(beamtracer|cunumpy|freeofcharge|maybempi|mpiarray|plasmacoll|scope-profiler|simgeometry|takeout|tree-d-3d|globalplasma)( |=|@)'
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
