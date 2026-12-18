@@ -1418,7 +1418,7 @@ toml = [
 [[package]]
 name = "cunumpy"
 version = "0.8.0"
-source = { git = "https://github.com/max-models/cunumpy?branch=devel#4a6d80b853852922044ba50abb043ebde5752b29" }
+source = { git = "https://github.com/max-models/cunumpy?branch=devel#14e70cb3f2b39823811f9db71fa6b530bf2070d4" }
 dependencies = [
     { name = "array-api-compat" },
     { name = "maybempi" },
@@ -4076,7 +4076,7 @@ wheels = [
 [[package]]
 name = "mpiarray"
 version = "0.2.1"
-source = { git = "https://github.com/max-models/mpiarray?branch=devel#85f41ec355d6732d324b4500ac7f9dcc25d15507" }
+source = { git = "https://github.com/max-models/mpiarray?branch=devel#8d19c82b17cd6130f6996daf99a1b86c958e0764" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
@@ -4089,7 +4089,7 @@ dependencies = [
 [[package]]
 name = "mpifield"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/mpifield?branch=devel#ebd2551ab5d9e75845be3242de5278b113eac1f1" }
+source = { git = "https://github.com/max-models/mpifield?branch=devel#9d2c9ecf91521dd03218106df93e1af2a5bc93fb" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
@@ -4101,7 +4101,6 @@ dependencies = [
     { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "scope-profiler" },
-    { name = "simgeometry" },
     { name = "xarray", version = "2025.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "xarray", version = "2026.9.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
 ]
@@ -4109,7 +4108,7 @@ dependencies = [
 [[package]]
 name = "mpiparticles"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/mpiparticles?branch=devel#be121571acf26a0398b2041ae4dc3e5d045029f4" }
+source = { git = "https://github.com/max-models/mpiparticles?branch=devel#376518b02b9a5c726d58beb8345a369c0fd1ad3b" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
@@ -7492,7 +7491,7 @@ wheels = [
 [[package]]
 name = "simgeometry"
 version = "0.2.1"
-source = { git = "https://github.com/max-models/simgeometry?branch=devel#31105179b8328c66d603a22e720ab7e99386be47" }
+source = { git = "https://github.com/max-models/simgeometry?branch=devel#65a52976b84e6c270ac612d5947262fc36b79292" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
