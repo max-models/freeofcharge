@@ -34,7 +34,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flavour: [pypi, devel]
+        # PyPI releases only where they are what ships: not on pull requests into devel, which
+        # take the devel branches of the other packages
+        flavour: ${{ fromJSON(github.base_ref == 'devel' && '["devel"]' || '["pypi", "devel"]') }}
 
     steps:
       - name: Checkout code

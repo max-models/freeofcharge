@@ -84,7 +84,8 @@ The `Chain Test` workflow (`.github/workflows/chain_test.yml`) runs the test twi
 It runs every Monday at 05:00 UTC, on pull requests that change `src/freeofcharge`,
 `pyproject.toml` or the workflow, by hand (Actions → Chain Test → Run workflow, or
 `gh workflow run chain_test.yml --repo max-models/freeofcharge`), and when another package
-sends a `package-released` event.
+sends a `package-released` event. Pull requests into `devel` run only the devel flavour: they
+may need features of the other packages that are not released yet.
 
 ### Triggering it from a release
 

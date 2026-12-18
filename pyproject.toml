@@ -23,6 +23,7 @@ dependencies = [
   "cunumpy>=0.7.2",
   "maybempi>=0.1",
   "methodcard",
+  "mpiarray>=0.1.0",
   "numpy",
   "plasma-params",
   "plasmacoll>=0.6.0",
@@ -108,6 +109,7 @@ opencr = { git = "https://github.com/max-models/opencr", branch = "devel" }
 beamtracer = { git = "https://github.com/max-models/beamtracer", branch = "devel" }
 cunumpy = { git = "https://github.com/max-models/cunumpy", branch = "devel" }
 maybempi = { git = "https://github.com/max-models/maybempi", branch = "devel" }
+mpiarray = { git = "https://github.com/max-models/mpiarray", branch = "devel" }
 methodcard = { git = "https://github.com/max-models/methodcard", branch = "devel" }
 plasma-plots = { git = "https://github.com/max-models/plasma-plots", branch = "devel" }
 plasma-params = { git = "https://github.com/max-models/plasma-params", branch = "devel" }

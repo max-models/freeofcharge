@@ -5,6 +5,13 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The equilibrium grid is mpiarray's `Grid` (moved there from simgeometry); mpiarray is a
+  direct dependency.
+- The chain test runs only its devel flavour on pull requests into `devel`; the PyPI flavour
+  runs on pull requests into `main`, weekly, by hand and after releases.
+
 ### Added
 
 - Source to plasma in one process: `Beamline(optics=...)` makes every beamlet of the grid
