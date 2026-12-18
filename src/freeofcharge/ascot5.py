@@ -26,8 +26,8 @@ from pathlib import Path
 
 import cunumpy as xp
 import numpy as np
+from plasma_params.units import to_unit
 from plasmacoll.constants import ATOMIC_MASS
-from plasmacoll.units import to_unit
 
 from freeofcharge.beam import NeutralBeam, tangential_injection
 from freeofcharge.deposition import deposit

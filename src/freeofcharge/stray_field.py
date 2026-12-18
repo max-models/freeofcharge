@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Any
 import cunumpy as xp
 import numpy as np
 from methodcard import method
-from plasmacoll.units import to_array
+from plasma_params.units import to_array
 
 from freeofcharge.beam import takeout_module
 

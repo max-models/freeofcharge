@@ -49,8 +49,8 @@ import numpy as np
 import scope_profiler as sp
 import xarray as xr
 from methodcard import method
+from plasma_params.units import to_unit
 from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
-from plasmacoll.units import to_unit
 
 from freeofcharge._profiling import PROFILE_TAGS
 from freeofcharge.stopping import StoppingModel

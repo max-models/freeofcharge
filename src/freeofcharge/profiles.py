@@ -18,8 +18,8 @@ from dataclasses import dataclass, field
 import cunumpy as xp
 import numpy as np
 from methodcard import method
+from plasma_params.units import convert_units, to_unit, unit_metadata
 from plasmacoll.constants import ATOMIC_MASS
-from plasmacoll.units import convert_units, to_unit, unit_metadata
 
 __all__ = ["IonSpecies", "Plasma"]
 

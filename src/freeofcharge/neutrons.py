@@ -43,9 +43,9 @@ import scope_profiler as sp
 import xarray as xr
 from maybempi import MPI
 from methodcard import ConvergenceProblem, method
+from plasma_params.units import to_unit
 from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
 from plasmacoll.fusion import FUSION_REACTIONS, FusionReaction
-from plasmacoll.units import to_unit
 from scipy.interpolate import RegularGridInterpolator
 
 from freeofcharge._profiling import PROFILE_TAGS

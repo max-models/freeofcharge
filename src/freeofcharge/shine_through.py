@@ -42,9 +42,9 @@ import scope_profiler as sp
 import xarray as xr
 from maybempi import MPI
 from methodcard import method
+from plasma_params.units import to_unit
 from plasmacoll import make_rng
 from plasmacoll.constants import ELEMENTARY_CHARGE
-from plasmacoll.units import to_unit
 
 from freeofcharge._profiling import PROFILE_TAGS
 from freeofcharge.beam import NeutralBeam

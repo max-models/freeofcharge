@@ -22,7 +22,7 @@ from typing import Any, Protocol
 import cunumpy as xp
 import numpy as np
 from methodcard import method
-from plasmacoll.units import convert_units, to_unit, unit_metadata
+from plasma_params.units import convert_units, to_unit, unit_metadata
 
 __all__ = [
     "ConstantStopping",

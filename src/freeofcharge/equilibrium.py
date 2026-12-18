@@ -37,7 +37,7 @@ import cunumpy as xp
 import numpy as np
 import xarray as xr
 from methodcard import method
-from plasmacoll.units import to_array, to_unit
+from plasma_params.units import to_array, to_unit
 from scipy.interpolate import RectBivariateSpline, RegularGridInterpolator
 from simgeometry.grid import Grid
 from simgeometry.objects.polygon import Polygon
