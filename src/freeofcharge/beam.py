@@ -24,9 +24,9 @@ import cunumpy as xp
 import numpy as np
 from maybempi import MPI
 from methodcard import method
+from plasma_params.units import to_array, to_unit
 from plasmacoll import ParticleArrays, make_rng
 from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
-from plasmacoll.units import to_array, to_unit
 
 if TYPE_CHECKING:
     from takeout import Placement

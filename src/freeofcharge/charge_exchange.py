@@ -57,9 +57,9 @@ import scope_profiler as sp
 import xarray as xr
 from maybempi import MPI
 from methodcard import method
+from plasma_params.units import to_array, to_unit
 from plasmacoll.charge_exchange import proton_hydrogen_charge_exchange
 from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
-from plasmacoll.units import to_array, to_unit
 
 from freeofcharge._profiling import PROFILE_TAGS
 from freeofcharge.deposition import allreduce

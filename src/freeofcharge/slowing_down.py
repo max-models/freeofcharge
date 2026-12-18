@@ -105,8 +105,8 @@ import numpy as np
 import xarray as xr
 from maybempi import MPI
 from methodcard import ConvergenceProblem, Rule, method
+from plasma_params.units import to_unit
 from plasmacoll.constants import ELECTRON_MASS, ELEMENTARY_CHARGE
-from plasmacoll.units import to_unit
 from scipy import constants
 
 from freeofcharge.deposition import allreduce

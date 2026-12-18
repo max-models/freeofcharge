@@ -35,7 +35,7 @@ import numpy as np
 import scope_profiler as sp
 import xarray as xr
 from methodcard import method
-from plasmacoll.units import to_unit
+from plasma_params.units import to_unit
 
 from freeofcharge._profiling import PROFILE_TAGS
 from freeofcharge.equilibrium import (

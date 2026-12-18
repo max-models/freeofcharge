@@ -34,7 +34,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 from methodcard import Rule, method
-from plasmacoll.units import to_array, to_unit
+from plasma_params.units import to_array, to_unit
 from scipy.special import erf
 
 if TYPE_CHECKING:

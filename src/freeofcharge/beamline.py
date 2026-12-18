@@ -42,8 +42,8 @@ import numpy as np
 import xarray as xr
 from maybempi import MPI
 from methodcard import method
+from plasma_params.units import convert_units, unit_field
 from plasmacoll.constants import ELEMENTARY_CHARGE
-from plasmacoll.units import convert_units, unit_field
 
 from freeofcharge.beam import NeutralBeam, takeout_module, tangential_injection
 from freeofcharge.chain import DEUTERIUM_MASS, GAS_NEUTRALIZER

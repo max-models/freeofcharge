@@ -46,8 +46,8 @@ import scope_profiler as sp
 import xarray as xr
 from maybempi import MPI
 from methodcard import method
+from plasma_params.units import to_unit
 from plasmacoll.constants import ELEMENTARY_CHARGE
-from plasmacoll.units import to_unit
 from scipy.integrate import cumulative_simpson, cumulative_trapezoid
 from scipy.signal import fftconvolve
 

@@ -239,6 +239,7 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The units helpers now come from the plasma-params package (`plasma_params.units`).
 - The injector chain's source is a globalplasma global model; the `chain` extra installs globalplasma instead of carafe.
 - The GPU path is used end to end: `slow_down` no longer converts CuPy results with
   `np.asarray` in the trapped-electron corrections, and the wall in `deposit` no longer

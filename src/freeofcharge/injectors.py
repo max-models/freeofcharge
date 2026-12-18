@@ -35,7 +35,7 @@ import numpy as np
 import xarray as xr
 from maybempi import MPI
 from methodcard import method
-from plasmacoll.units import (
+from plasma_params.units import (
     convert_units,
     to_array,
     to_unit,

@@ -24,6 +24,7 @@ dependencies = [
   "maybempi>=0.1",
   "methodcard",
   "numpy",
+  "plasma-params",
   "plasmacoll>=0.6.0",
   "scipy",
   "scope-profiler>=0.7.5",
@@ -109,6 +110,7 @@ cunumpy = { git = "https://github.com/max-models/cunumpy", branch = "devel" }
 maybempi = { git = "https://github.com/max-models/maybempi", branch = "devel" }
 methodcard = { git = "https://github.com/max-models/methodcard", branch = "devel" }
 plasma-plots = { git = "https://github.com/max-models/plasma-plots", branch = "devel" }
+plasma-params = { git = "https://github.com/max-models/plasma-params", branch = "devel" }
 plasmacoll = { git = "https://github.com/max-models/plasmacoll", branch = "devel" }
 simgeometry = { git = "https://github.com/max-models/simgeometry", branch = "devel" }
 takeout = { git = "https://github.com/max-models/takeout", branch = "devel" }
