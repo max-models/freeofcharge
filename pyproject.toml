@@ -23,6 +23,7 @@ dependencies = [
   "cunumpy>=0.7.2",
   "maybempi>=0.1",
   "methodcard",
+  "mpiarray>=0.1.0",
   "numpy",
   "plasma-params",
   "plasmacoll>=0.6.0",
@@ -95,6 +96,10 @@ packages.find.where = [ "src" ]
 override-dependencies = [
   "cunumpy>=0.7",
   "scope-profiler>=0.7.5",
+  # until mpiarray#88 and simgeometry#80 are merged: their branches (the grid moved to mpiarray),
+  # also for the packages that take simgeometry from devel (beamtracer)
+  "mpiarray",
+  "simgeometry",
 ]
 # and pins much of its environment (ruff, pytest, trame, vtk): resolved on its own
 conflicts = [
@@ -108,11 +113,12 @@ opencr = { git = "https://github.com/max-models/opencr", branch = "devel" }
 beamtracer = { git = "https://github.com/max-models/beamtracer", branch = "devel" }
 cunumpy = { git = "https://github.com/max-models/cunumpy", branch = "devel" }
 maybempi = { git = "https://github.com/max-models/maybempi", branch = "devel" }
+mpiarray = { git = "https://github.com/max-models/mpiarray", branch = "max/modest-pasteur-clkf6y" }
 methodcard = { git = "https://github.com/max-models/methodcard", branch = "devel" }
 plasma-plots = { git = "https://github.com/max-models/plasma-plots", branch = "devel" }
 plasma-params = { git = "https://github.com/max-models/plasma-params", branch = "devel" }
 plasmacoll = { git = "https://github.com/max-models/plasmacoll", branch = "devel" }
-simgeometry = { git = "https://github.com/max-models/simgeometry", branch = "devel" }
+simgeometry = { git = "https://github.com/max-models/simgeometry", branch = "max/modest-pasteur-clkf6y" }
 takeout = { git = "https://github.com/max-models/takeout", branch = "devel" }
 globalplasma = { git = "https://github.com/max-models/globalplasma", branch = "devel" }
 scope-profiler = { git = "https://github.com/max-models/scope-profiler", branch = "devel" }

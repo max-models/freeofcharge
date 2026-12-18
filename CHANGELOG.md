@@ -5,6 +5,11 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The equilibrium grid is mpiarray's `Grid` (moved there from simgeometry); mpiarray is a
+  direct dependency.
+
 ### Added
 
 - Source to plasma in one process: `Beamline(optics=...)` makes every beamlet of the grid
