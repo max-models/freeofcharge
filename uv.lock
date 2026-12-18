@@ -27,9 +27,7 @@ conflicts = [[
 [manifest]
 overrides = [
     { name = "cunumpy", git = "https://github.com/max-models/cunumpy?branch=devel" },
-    { name = "mpiarray", git = "https://github.com/max-models/mpiarray?branch=max%2Fmodest-pasteur-clkf6y" },
     { name = "scope-profiler", git = "https://github.com/max-models/scope-profiler?branch=devel" },
-    { name = "simgeometry", git = "https://github.com/max-models/simgeometry?branch=max%2Fmodest-pasteur-clkf6y" },
 ]
 
 [[package]]
@@ -2142,7 +2140,7 @@ requires-dist = [
     { name = "maybempi", git = "https://github.com/max-models/maybempi?branch=devel" },
     { name = "methodcard", git = "https://github.com/max-models/methodcard?branch=devel" },
     { name = "methodcard", extras = ["symbolic"], marker = "extra == 'test'", git = "https://github.com/max-models/methodcard?branch=devel" },
-    { name = "mpiarray", git = "https://github.com/max-models/mpiarray?branch=max%2Fmodest-pasteur-clkf6y" },
+    { name = "mpiarray", git = "https://github.com/max-models/mpiarray?branch=devel" },
     { name = "nbclient", marker = "extra == 'docs'", specifier = ">=0.11" },
     { name = "nbformat", marker = "extra == 'docs'", specifier = ">=5.11.1" },
     { name = "numpy" },
@@ -2160,7 +2158,7 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'" },
     { name = "scipy" },
     { name = "scope-profiler", git = "https://github.com/max-models/scope-profiler?branch=devel" },
-    { name = "simgeometry", git = "https://github.com/max-models/simgeometry?branch=max%2Fmodest-pasteur-clkf6y" },
+    { name = "simgeometry", git = "https://github.com/max-models/simgeometry?branch=devel" },
     { name = "struphy", marker = "extra == 'struphy'", specifier = ">=3.6" },
     { name = "takeout", marker = "extra == 'markers'", git = "https://github.com/max-models/takeout?branch=devel" },
     { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=1.1" },
@@ -4078,7 +4076,7 @@ wheels = [
 [[package]]
 name = "mpiarray"
 version = "0.2.1"
-source = { git = "https://github.com/max-models/mpiarray?branch=max%2Fmodest-pasteur-clkf6y#49b67c2e1c34840d0ff2f5e5d8b926f9639fb80f" }
+source = { git = "https://github.com/max-models/mpiarray?branch=devel#85f41ec355d6732d324b4500ac7f9dcc25d15507" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
@@ -7494,7 +7492,7 @@ wheels = [
 [[package]]
 name = "simgeometry"
 version = "0.2.1"
-source = { git = "https://github.com/max-models/simgeometry?branch=max%2Fmodest-pasteur-clkf6y#02dd9e6c4a69f42e2caa0499a488c0731b4aec44" }
+source = { git = "https://github.com/max-models/simgeometry?branch=devel#31105179b8328c66d603a22e720ab7e99386be47" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
