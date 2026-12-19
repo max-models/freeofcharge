@@ -280,7 +280,7 @@ class NeutralBeam:
     @method(
         equations={
             "power": r"P = \sum_p w_p\, \tfrac12 m |\mathbf{v}_p|^2, \qquad m \text{ the dataset's } \texttt{mass} \text{ of the neutral state}",
-            "placed": r"\mathbf{x}' = \mathbf{o} + R\,(\mathbf{x} - x_0\hat{\mathbf{e}}_x), \qquad \mathbf{v}' = R\,\mathbf{v} \quad \text{(`plasma_data.Placement`)}",
+            "placed": r"\mathbf{x}' = \mathbf{o} + R\,(\mathbf{x} - x_0\hat{\mathbf{e}}_x), \qquad \mathbf{v}' = R\,\mathbf{v} \quad \text{(`plasma\_data.Placement`)}",
         },
         assumptions=(
             r"only the neutrals (state `neutral`, `0` by default) are taken; the atoms keep the dataset's mass of that state, so the beam carries the power handed over",
