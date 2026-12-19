@@ -6,9 +6,9 @@ some tens of millitesla in the duct, which bend the ions reionized there onto
 its walls. `stray_field_map` samples the field of a source in the machine frame
 (a `freeofcharge.CoilSet`, e.g. `CoilSet.horizontal_loops`, an equilibrium, or
 any function of points) on a grid along the beamline, in the beamline's frame,
-as a `takeout.FieldMap`: the map beamtracer's ``FieldRegion`` and picnic read.
+as a `plasma_data.FieldMap`: the map beamtracer's ``FieldRegion`` and picnic read.
 
-The `takeout.Placement` is the one that places the beamline's markers in the
+The `plasma_data.Placement` is the one that places the beamline's markers in the
 machine (`freeofcharge.NeutralBeam.from_dataset`), so the field and the beam
 share one description of where the beamline is.
 """
@@ -23,10 +23,10 @@ import numpy as np
 from methodcard import method
 from plasma_params.units import to_array
 
-from freeofcharge.beam import takeout_module
+from freeofcharge.beam import plasma_data_module
 
 if TYPE_CHECKING:
-    from takeout import FieldMap, Placement
+    from plasma_data import FieldMap, Placement
 
 __all__ = ["stray_field_map"]
 
@@ -36,7 +36,7 @@ __all__ = ["stray_field_map"]
         "field": r"\mathbf{B}_\mathrm{beamline}(\mathbf{x}) = R^\mathsf{T}\, \mathbf{B}\!\left(\mathbf{o} + R\,(\mathbf{x} - x_0 \hat{\mathbf{e}}_x)\right)",
     },
     assumptions=(
-        r"$R$, $\mathbf{o}$ and $x_0$ the rotation, origin and axis point of the `takeout.Placement`; $\mathbf{B}$ the source's field in the machine frame",
+        r"$R$, $\mathbf{o}$ and $x_0$ the rotation, origin and axis point of the `plasma_data.Placement`; $\mathbf{B}$ the source's field in the machine frame",
         r"sampled on the nodes and interpolated multilinearly by the map (second order in the spacing); the source must give the field at every node (coils do anywhere, an equilibrium only on its grid)",
     ),
 )
@@ -50,7 +50,7 @@ def stray_field_map(
     outside: str = "clip",
     name: str = "",
 ) -> FieldMap:
-    r"""Return the field of ``source`` along a beamline as a `takeout.FieldMap`.
+    r"""Return the field of ``source`` along a beamline as a `plasma_data.FieldMap`.
 
     Args:
         source: The field in the machine frame: an object with ``field_at(points)``
@@ -78,7 +78,7 @@ def stray_field_map(
         coordinates["y"] = to_array(y, "m", "y")
     if z is not None:
         coordinates["z"] = to_array(z, "m", "z")
-    return takeout_module().FieldMap.from_function(
+    return plasma_data_module().FieldMap.from_function(
         placement.field_in_beamline(machine_field),
         coordinates,
         kind="magnetic",

@@ -268,7 +268,7 @@ def test_the_atom_mass_sets_the_power_not_the_stopping(equilibrium):
 
 
 def test_the_births_are_beam_markers_that_carry_the_absorbed_power(equilibrium):
-    takeout = pytest.importorskip("takeout")
+    plasma_data = pytest.importorskip("plasma_data")
     plasma = Plasma.parabolic(2e19, 5e3, ions={"D": (2, 1, 1.0)})
     origin, direction = tangential_injection(R0, R0 + 3 * A)
     beam = NeutralBeam.gaussian(
@@ -277,7 +277,7 @@ def test_the_births_are_beam_markers_that_carry_the_absorbed_power(equilibrium):
     beam.beamlet = np.arange(200) % 4
     result = deposit(beam, equilibrium, plasma, step=5e-3, births_per_marker=3, seed=6)
     births = result.births_dataset()
-    assert takeout.validate_beam_markers(births) == []
+    assert plasma_data.validate_beam_markers(births) == []
     assert births.attrs["frame"] == "machine" and births.attrs["states"] == ["+"]
     assert births.sizes["marker"] == 600
     assert float(births.power.sum()) == pytest.approx(result.absorbed_power, rel=1e-12)

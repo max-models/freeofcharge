@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("beamtracer")
 
-from takeout import Placement, read_beam_markers, write_beam_markers
+from plasma_data import Placement, read_beam_markers, write_beam_markers
 
 from freeofcharge import (
     CoilSet,

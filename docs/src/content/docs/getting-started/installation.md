@@ -34,7 +34,7 @@ which uv installs with it:
 plasmacoll and simgeometry come from their `devel` branches on GitHub, so uv needs `git`.
 
 The hand-off with a beamline model is optional: `uv add 'freeofcharge[markers]'` adds
-[takeout](https://github.com/max-models/takeout), the owner of the beam-marker layout that
+[plasma-data](https://github.com/max-models/plasma-data), the owner of the beam-marker layout that
 `NeutralBeam.from_dataset` reads and of the field maps `stray_field_map` writes;
 `'freeofcharge[chain]'` adds beamtracer, fluidplasma and tree-d-3d for the injector chain and the
 beamline stage (`freeofcharge.beamline`).

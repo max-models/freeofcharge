@@ -7,6 +7,8 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- takeout is renamed plasma-data (`import plasma_data`, the `markers` extra), from PyPI;
+  `takeout_module` is `plasma_data_module`.
 - The equilibrium grid is mpiarray's `Grid` (moved there from simgeometry); mpiarray is a
   direct dependency.
 - The chain test runs only its devel flavour on pull requests into `devel`; the PyPI flavour
@@ -22,22 +24,22 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `Beamline.beamlet` and `beamlets`, `BeamlineResult.beamlet_divergence`; with a traced
   beamlet the accelerator's settings are parameters of `InjectorDesign`
   (`InjectorDesign.parameters`). Docs example "Source to plasma".
-- `Deposition.births_dataset`: the fast ions in takeout's beam-marker layout (machine
+- `Deposition.births_dataset`: the fast ions in plasma-data's beam-marker layout (machine
   frame, state `+`, with their `rho`, `pitch` and beamlet), the hand-off to an orbit or
   hybrid code such as PolarPIC; their power is the absorbed power. In the "Beamline to
   plasma" example.
 - `NeutralBeam.from_dataset(neutral=...)` and `inject_markers(neutral=...)`: the neutral
   state to take, e.g. `"H0"` for the full-, half- and third-energy atoms of a positive-ion
-  beam, with that state's mass from takeout's beam markers 2.0 (one mass per state).
+  beam, with that state's mass from plasma-data's beam markers 2.0 (one mass per state).
 - The beamline stage (`freeofcharge.beamline`, the `chain` extra): `Beamline` traces a
   negative-ion beam from the grounded grid to the port with beamtracer (beamlets aimed at a
   focus, gas neutralizer, electrostatic residual-ion dump, duct with scraping and
   reionization), `inject` and `inject_markers` deposit and slow down the neutrals at the port,
   and `InjectorDesign` is both as one problem for beamtracer's searches (current drive per
   accelerated watt, limits on the shine-through and the duct power). Docs example "Beamline
-  to plasma"; a second chain test joins beamtracer, takeout and freeofcharge.
+  to plasma"; a second chain test joins beamtracer, plasma-data and freeofcharge.
 - `stray_field_map`: the field of the machine (a `CoilSet`, an equilibrium or any function)
-  on a grid in the beamline's frame, as a `takeout.FieldMap` for beamtracer and picnic;
+  on a grid in the beamline's frame, as a `plasma_data.FieldMap` for beamtracer and picnic;
   `CoilSet.horizontal_loops` for poloidal-field coils.
 - Beamlets through the deposition: `NeutralBeam.beamlet`, `Deposition.birth_marker`,
   `wall_hit_marker`, `marker_power` and `beamlet_powers` (what each aperture injects,
@@ -258,9 +260,9 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   cached on the surfaces. On the ITER-like case (5000 markers, 2 cm steps) the deposition
   is about 50 times faster on the GPU than with NumPy, the slowing down about 10 times
   (warm); `benchmarks/gpu/benchmark.py --compare` prints the stages.
-- `NeutralBeam.from_dataset` reads takeout's beam-marker layout (`takeout.beam_markers`, the
+- `NeutralBeam.from_dataset` reads plasma-data's beam-marker layout (`plasma_data.beam_markers`, the
   new `markers` extra), checked on reading; markers in the beamline frame are placed with a
-  `takeout.Placement` (`placement=`, in a parameter file `origin`, `direction`, `up` and
+  `plasma_data.Placement` (`placement=`, in a parameter file `origin`, `direction`, `up` and
   `axis_point` of a `markers` beam). The old layout without `Conventions` is no longer read.
 - Beams and depositions carry the mass of their atoms (`NeutralBeam.mass`, `Deposition.mass`,
   default `mass_number` atomic masses): markers from a beamline model keep the mass they
