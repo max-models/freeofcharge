@@ -3,7 +3,7 @@
 import astropy.units as u
 import numpy as np
 import pytest
-from takeout import FieldMap, Placement, validate_field_map
+from plasma_data import FieldMap, Placement, validate_field_map
 
 from freeofcharge import CoilSet, Equilibrium, stray_field_map
 from freeofcharge.coils import MU_0

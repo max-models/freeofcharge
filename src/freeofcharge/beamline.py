@@ -17,7 +17,7 @@ beamline as beamtracer traces it (``pip install 'freeofcharge[chain]'``):
    by its gas (``Duct``); with a stray field (`freeofcharge.stray_field_map`) the
    reionized ions are bent onto the duct walls. The result is the power on every
    part and the neutrals at the port, each with the index of its beamlet.
-2. `inject`: the neutrals at the port, placed in the machine (`takeout.Placement`),
+2. `inject`: the neutrals at the port, placed in the machine (`plasma_data.Placement`),
    deposited and slowed down: the heating, the driven current, the shine-through,
    and beamlet by beamlet what each aperture deposits and shines through.
 3. `InjectorDesign`: 1 and 2 as one evaluation of a design for beamtracer's searches
@@ -27,7 +27,7 @@ beamline as beamtracer traces it (``pip install 'freeofcharge[chain]'``):
    too, so one search runs from the extraction to the driven current, every
    hand-off in memory.
 
-The beam's marker handoff is takeout's beam-marker layout, the one beamtracer's own
+The beam's marker handoff is plasma-data's beam-marker layout, the one beamtracer's own
 tracing and picnic's tracked markers write, so a beamline traced by either, or
 tracked in more detail, enters `inject` the same way (`inject_markers`).
 """
@@ -45,7 +45,7 @@ from methodcard import method
 from plasma_params.units import convert_units, unit_field
 from plasmacoll.constants import ELEMENTARY_CHARGE
 
-from freeofcharge.beam import NeutralBeam, takeout_module, tangential_injection
+from freeofcharge.beam import NeutralBeam, plasma_data_module, tangential_injection
 from freeofcharge.chain import DEUTERIUM_MASS, GAS_NEUTRALIZER
 from freeofcharge.deposition import Deposition, deposit
 from freeofcharge.equilibrium import MagneticEquilibrium
@@ -57,7 +57,7 @@ if TYPE_CHECKING:
     from beamtracer.neutralizer import TracedNeutralizer
     from beamtracer.optimization import Design, Evaluation, Problem
     from beamtracer.optimization.beamlet import NegativeIonBeamlet
-    from takeout import FieldMap, Placement
+    from plasma_data import FieldMap, Placement
 
 __all__ = [
     "Beamline",
@@ -474,7 +474,7 @@ class BeamlineResult:
         return float(self.summary["power_on"].sel(part=part))
 
     def markers(self, placement: Placement | None = None) -> xr.Dataset:
-        """Return the neutrals at the port in takeout's beam-marker layout.
+        """Return the neutrals at the port in plasma-data's beam-marker layout.
 
         In the beamline frame, or with a ``placement`` in the machine's.
         """
@@ -538,9 +538,9 @@ def inject_markers(
 ) -> Injection:
     """Deposit and slow down the neutrals a beamline hands on.
 
-    ``markers`` follow takeout's beam-marker layout (`takeout.beam_markers`), from
+    ``markers`` follow plasma-data's beam-marker layout (`plasma_data.beam_markers`), from
     beamtracer (``Markers.to_dataset``), picnic (``WholeBeamResult.port_markers``)
-    or a file (`takeout.read_beam_markers`); in the beamline frame they need the
+    or a file (`plasma_data.read_beam_markers`); in the beamline frame they need the
     ``placement``. ``neutral`` names the neutral state (`NeutralBeam.from_dataset`).
     The other arguments are those of `freeofcharge.deposit`.
     """
@@ -624,7 +624,7 @@ class InjectorDesign:
     def placement(self) -> Placement:
         """Return where the beamline is: its port on the midplane, the axis tangential."""
         origin, direction = tangential_injection(self.tangency_radius, self.port_radius)
-        return takeout_module().Placement(
+        return plasma_data_module().Placement(
             origin, direction, axis_point=self.beamline.port
         )
 

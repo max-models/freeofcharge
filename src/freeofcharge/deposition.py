@@ -256,7 +256,7 @@ class Deposition:
         ),
     )
     def births_dataset(self, source: str = "freeofcharge") -> xr.Dataset:
-        r"""Return this rank's fast ions in takeout's beam-marker layout.
+        r"""Return this rank's fast ions in plasma-data's beam-marker layout.
 
         The births in the machine frame as markers of state ``"+"``: positions,
         velocities and ions per second, with their ``rho`` and ``pitch``
@@ -265,13 +265,13 @@ class Deposition:
         hybrid code (PolarPIC's markers); summed over the ranks, the power equals the
         absorbed power.
         """
-        from freeofcharge.beam import takeout_module
+        from freeofcharge.beam import plasma_data_module
 
         births = self.births
         beamlet = None
         if self.beamlet is not None and self.birth_marker is not None:
             beamlet = np.asarray(self.beamlet)[np.asarray(self.birth_marker, int)]
-        return takeout_module().beam_markers(
+        return plasma_data_module().beam_markers(
             np.asarray(xp.to_numpy(births.positions), dtype=float).T,
             np.asarray(xp.to_numpy(births.velocities), dtype=float).T,
             np.asarray(xp.to_numpy(births.weights), dtype=float),

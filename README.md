@@ -55,8 +55,8 @@ accelerator and the neutralizer (picnic, globalplasma) into the plasma.
   shine-through.
 - **Beamline hand-off** (`NeutralBeam.from_dataset`, the `markers`
   extra): the neutrals a beamline model hands on at the port,
-  beamtracer’s or picnic’s, in takeout’s beam-marker layout, placed in
-  the machine with a `takeout.Placement`; they keep their mass and the
+  beamtracer’s or picnic’s, in plasma-data’s beam-marker layout, placed in
+  the machine with a `plasma_data.Placement`; they keep their mass and the
   index of their beamlet, so the deposition reports each aperture’s
   share (`Deposition.beamlet_powers`). `stray_field_map` gives the
   machine’s field back to the beamline as a field map in its frame.

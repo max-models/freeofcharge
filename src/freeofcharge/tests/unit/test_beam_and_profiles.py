@@ -102,8 +102,8 @@ DEUTERON_ATOM = 2.014 * 1.66053906660e-27
 
 
 def beamline_dataset(num=6, **kwargs):
-    """Markers as a beamline model hands them on (takeout's beam-marker layout)."""
-    from takeout import beam_markers
+    """Markers as a beamline model hands them on (plasma-data's beam-marker layout)."""
+    from plasma_data import beam_markers
 
     rng = np.random.default_rng(0)
     position = rng.normal(size=(3, num))
@@ -120,7 +120,7 @@ def beamline_dataset(num=6, **kwargs):
 
 def test_a_positive_ion_beam_hands_on_its_three_energy_components():
     """H0 atoms of the full, half and third energy keep their speeds and power."""
-    from takeout import beam_markers
+    from plasma_data import beam_markers
 
     proton, electron, ev = 1.67262192e-27, 9.1093837e-31, 1.602176634e-19
     masses = {"H+": proton, "H2+": 2 * proton + electron, "H0": proton + electron}
@@ -145,7 +145,7 @@ def test_a_positive_ion_beam_hands_on_its_three_energy_components():
 
 
 def test_a_beam_from_a_beamline_dataset_keeps_the_neutrals():
-    from takeout import Placement
+    from plasma_data import Placement
 
     placement = Placement([3.0, 1.0, 0.0], [-1.0, 0.0, 0.0])
     data = beamline_dataset(placement=placement, beamlet=[0, 0, 1, 1, 2, 2])
@@ -171,7 +171,7 @@ def test_a_beam_from_a_beamline_dataset_keeps_the_neutrals():
 
 
 def test_a_beam_from_a_dataset_is_placed_and_checked():
-    from takeout import FormatError, Placement
+    from plasma_data import FormatError, Placement
 
     placement = Placement([3.0, 1.0, 0.2], [-1.0, 1.0, 0.0], axis_point=2.0)
     local = beamline_dataset()

@@ -4,7 +4,7 @@ A marker is a stream of atoms: a position and a velocity (Cartesian, $z$
 vertical) and a weight in atoms per second, held in a
 `plasmacoll.ParticleArrays`. With MPI every rank holds its own share of
 the markers. `NeutralBeam.from_dataset` takes the markers a beamline
-model hands on in takeout's beam-marker layout (`takeout.beam_markers`):
+model hands on in plasma-data's beam-marker layout (`plasma_data.beam_markers`):
 beamtracer's rays or picnic's tracked markers at the port, with the mass of
 their particles, so that the beam here carries the power handed over, and
 the beamlet each marker comes from.
@@ -29,22 +29,22 @@ from plasmacoll import ParticleArrays, make_rng
 from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
 
 if TYPE_CHECKING:
-    from takeout import Placement
+    from plasma_data import Placement
 
 
-def takeout_module() -> Any:
-    """Return takeout, the owner of the beam-marker layout and the field maps.
+def plasma_data_module() -> Any:
+    """Return plasma-data, the owner of the beam-marker layout and the field maps.
 
     Loaded on first use: the hand-off with a beamline model is the optional extra
     ``markers``.
     """
     try:
-        import takeout
+        import plasma_data
     except ImportError as error:  # pragma: no cover - depends on the extra
         raise ImportError(
-            "beam markers and field maps need takeout: pip install freeofcharge[markers]"
+            "beam markers and field maps need plasma-data: uv pip install plasma-data"
         ) from error
-    return takeout
+    return plasma_data
 
 
 __all__ = ["NeutralBeam", "tangential_injection"]
@@ -280,7 +280,7 @@ class NeutralBeam:
     @method(
         equations={
             "power": r"P = \sum_p w_p\, \tfrac12 m |\mathbf{v}_p|^2, \qquad m \text{ the dataset's } \texttt{mass} \text{ of the neutral state}",
-            "placed": r"\mathbf{x}' = \mathbf{o} + R\,(\mathbf{x} - x_0\hat{\mathbf{e}}_x), \qquad \mathbf{v}' = R\,\mathbf{v} \quad \text{(`takeout.Placement`)}",
+            "placed": r"\mathbf{x}' = \mathbf{o} + R\,(\mathbf{x} - x_0\hat{\mathbf{e}}_x), \qquad \mathbf{v}' = R\,\mathbf{v} \quad \text{(`plasma_data.Placement`)}",
         },
         assumptions=(
             r"only the neutrals (state `neutral`, `0` by default) are taken; the atoms keep the dataset's mass of that state, so the beam carries the power handed over",
@@ -298,7 +298,7 @@ class NeutralBeam:
     ) -> NeutralBeam:
         """Return the neutral markers of a dataset, e.g. a beamline's at its port.
 
-        The dataset follows takeout's beam-marker layout (`takeout.beam_markers`,
+        The dataset follows plasma-data's beam-marker layout (`plasma_data.beam_markers`,
         checked here): ``position`` and ``velocity`` over ``(component, marker)``,
         ``weight`` [atoms/s] and ``state`` over ``marker``, and the particle
         ``mass`` [kg] of each state as an attribute, as beamtracer
@@ -312,7 +312,7 @@ class NeutralBeam:
         in the machine. ``mass_number`` defaults to the mass in atomic masses,
         rounded. The markers are split between the ranks of ``comm``.
         """
-        takeout_module().check_beam_markers(dataset)
+        plasma_data_module().check_beam_markers(dataset)
         frame = dataset.attrs["frame"]
         if frame == "beamline" and placement is None:
             raise ValueError(
@@ -321,7 +321,7 @@ class NeutralBeam:
             )
         if frame == "machine" and placement is not None:
             raise ValueError("the markers are already placed in the machine frame")
-        mass = takeout_module().state_mass(dataset, neutral)
+        mass = plasma_data_module().state_mass(dataset, neutral)
         if mass_number is None:
             mass_number = round(mass / ATOMIC_MASS)
         state = np.asarray(dataset["state"].values).astype(str)

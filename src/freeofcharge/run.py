@@ -51,7 +51,7 @@ from maybempi import MPI
 from plasmacoll.fusion import FUSION_REACTIONS
 
 from freeofcharge._profiling import PROFILE_TAGS
-from freeofcharge.beam import NeutralBeam, takeout_module, tangential_injection
+from freeofcharge.beam import NeutralBeam, plasma_data_module, tangential_injection
 from freeofcharge.deposition import Deposition, deposit
 from freeofcharge.equilibrium import (
     Equilibrium,
@@ -1260,7 +1260,7 @@ def _build_beam(
         return InjectorBox(
             table["name"], tuple(_source(source) for source in table["sources"])
         )
-    # markers a beamline model wrote (takeout's beam-marker layout); those in the
+    # markers a beamline model wrote (plasma-data's beam-marker layout); those in the
     # beamline frame are placed in the machine with origin, direction, up, axis_point
     placement = None
     if "origin" in table or "direction" in table:
@@ -1268,14 +1268,14 @@ def _build_beam(
             raise ParameterError(
                 f"beams[{i}]: placing the markers needs both origin and direction"
             )
-        placement = takeout_module().Placement(
+        placement = plasma_data_module().Placement(
             table["origin"],
             table["direction"],
             table.get("up", (0.0, 0.0, 1.0)),
             table.get("axis_point", 0.0),
         )
     return NeutralBeam.from_dataset(
-        takeout_module().read_beam_markers(_path(table["path"], base)),
+        plasma_data_module().read_beam_markers(_path(table["path"], base)),
         placement=placement,
         mass_number=table.get("mass_number"),
         comm=comm,

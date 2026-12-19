@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import xarray as xr
-from takeout import Placement, beam_markers, write_beam_markers
+from plasma_data import Placement, beam_markers, write_beam_markers
 
 from freeofcharge import (
     BeamSource,
