@@ -92,9 +92,9 @@ packages.find.where = [ "src" ]
 # max-models packages need; lifted until a struphy release relaxes them
 override-dependencies = [
   "cunumpy>=0.7",
+  # mpiparticles devel still names a branch source for plasma-params
+  "plasma-params",
   "scope-profiler>=0.7.5",
-  # the branch source of plasma-data until it merges
-  "plasma-data",
 ]
 # and pins much of its environment (ruff, pytest, trame, vtk): resolved on its own
 conflicts = [
@@ -114,7 +114,7 @@ plasma-plots = { git = "https://github.com/max-models/plasma-plots", branch = "d
 plasma-params = { git = "https://github.com/max-models/plasma-params", branch = "devel" }
 plasmacoll = { git = "https://github.com/max-models/plasmacoll", branch = "devel" }
 simgeometry = { git = "https://github.com/max-models/simgeometry", branch = "devel" }
-plasma-data = { git = "https://github.com/max-models/plasma-data", branch = "flux-profiles" }
+plasma-data = { git = "https://github.com/max-models/plasma-data", branch = "devel" }
 globalplasma = { git = "https://github.com/max-models/globalplasma", branch = "devel" }
 scope-profiler = { git = "https://github.com/max-models/scope-profiler", branch = "devel" }
 
