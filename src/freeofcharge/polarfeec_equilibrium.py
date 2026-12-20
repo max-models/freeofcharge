@@ -13,6 +13,8 @@ derivatives of $R$ and $Z$ are central differences of the map.
 
 from __future__ import annotations
 
+import re
+from dataclasses import replace
 from pathlib import Path
 
 import cunumpy as xp
@@ -21,6 +23,20 @@ import numpy as np
 from freeofcharge.equilibrium import FluxSurfaces
 
 __all__ = ["PolarFEECEquilibrium"]
+
+# Arguments of ``polarfeec.Equilibrium`` and of its tokamak importers.
+_EQUILIBRIUM_OPTIONS = ("representation", "regularity")
+_TOKAMAK_OPTIONS = (
+    "cocos",
+    "time",
+    "edge",
+    "poloidal_modes",
+    "radial_cells",
+    "grading",
+    "degree",
+    "profile_cells",
+    "checks",
+)
 
 
 def _require_polarfeec():
@@ -41,11 +57,15 @@ class PolarFEECEquilibrium:
     invert, have $\rho$ = ``inf`` and the field ``NaN``.
 
     Args:
-        equilibrium: A ``polarfeec.Equilibrium``.
+        equilibrium: A ``polarfeec.Equilibrium`` (GVEC, DESC, a G-EQDSK or IMAS
+            tokamak, or an analytic equilibrium).
         boundary_grid: Points $(\theta, \zeta)$ on the last closed surface over the
             whole torus for the bounding box.
         step: Step of the central differences of $R$ and $Z$ in $\rho$ and
-            $\theta$.
+            $\theta$. The shell volumes and enclosed volumes come from PolarFEEC's
+            flux-surface integration when the installed ``polarfeec`` exposes it;
+            the derivatives here sample the surface shape, cross-section area and
+            field-strength averages.
     """
 
     has_wall = False
@@ -78,18 +98,147 @@ class PolarFEECEquilibrium:
             np.array([r_max, r_max, float(edge[:, 2].max())]),
         )
 
+    @staticmethod
+    def _is_geqdsk_path(path: str | Path) -> bool:
+        """Return whether ``path`` has a G-EQDSK file name."""
+        name = Path(path).name
+        suffix = Path(path).suffix.lower()
+        return suffix in (".geqdsk", ".eqdsk", ".gfile") or bool(
+            re.fullmatch(r"g\d+\.\d+", name)
+        )
+
+    @staticmethod
+    def _is_imas_path(path: str | Path) -> bool:
+        """Return whether ``path`` is an IMAS HDF5 pulse directory or equilibrium file."""
+        path = Path(path)
+        return (
+            path.is_dir() and (path / "equilibrium.h5").is_file()
+        ) or path.name == "equilibrium.h5"
+
+    @staticmethod
+    def _take(kwargs: dict, names: tuple[str, ...]) -> dict:
+        """Remove ``names`` from ``kwargs`` and return them."""
+        return {name: kwargs.pop(name) for name in names if name in kwargs}
+
     @classmethod
     def from_file(cls, path: str | Path, **kwargs) -> PolarFEECEquilibrium:
-        """Return the equilibrium of a GVEC run directory or a DESC HDF5 file.
+        """Return the equilibrium of a GVEC, DESC, G-EQDSK or IMAS file.
 
-        ``representation`` and ``regularity`` go to ``polarfeec.Equilibrium``, the
-        rest to `PolarFEECEquilibrium`.
+        ``representation`` and ``regularity`` go to ``polarfeec.Equilibrium``, and
+        for a G-EQDSK file or IMAS pulse the tokamak options (``cocos``, ``time``,
+        ``edge``, ``poloidal_modes``, ``radial_cells``, ``grading``, ``degree``,
+        ``profile_cells``, ``checks``) to ``from_geqdsk`` or ``from_imas``
+        respectively; the rest go to `PolarFEECEquilibrium`.
         """
         polarfeec = _require_polarfeec()
-        options = {
-            k: kwargs.pop(k) for k in ("representation", "regularity") if k in kwargs
-        }
-        return cls(polarfeec.Equilibrium(str(path), **options), **kwargs)
+        options = cls._take(kwargs, _EQUILIBRIUM_OPTIONS)
+        if cls._is_geqdsk_path(path):
+            load = cls._take(kwargs, _TOKAMAK_OPTIONS)
+            if "time" in load:
+                raise TypeError("time is an IMAS option, not a G-EQDSK option")
+            cocos = load.pop("cocos", 1)
+            equilibrium = polarfeec.Equilibrium.from_geqdsk(
+                str(path), cocos=cocos, **options, **load
+            )
+        elif cls._is_imas_path(path) or "time" in kwargs:
+            load = cls._take(kwargs, _TOKAMAK_OPTIONS)
+            equilibrium = polarfeec.Equilibrium.from_imas(
+                str(path), **options, **load
+            )
+        else:
+            load = cls._take(kwargs, _TOKAMAK_OPTIONS)
+            if load:
+                raise TypeError(
+                    f"tokamak import options {sorted(load)} need a G-EQDSK or IMAS "
+                    "equilibrium; use from_geqdsk or from_imas"
+                )
+            equilibrium = polarfeec.Equilibrium(str(path), **options)
+        return cls(equilibrium, **kwargs)
+
+    @classmethod
+    def from_geqdsk(cls, path: str | Path, **kwargs) -> PolarFEECEquilibrium:
+        """Return the equilibrium of a G-EQDSK file.
+
+        ``cocos`` (default 1) and the tokamak import options ``edge``,
+        ``poloidal_modes``, ``radial_cells``, ``grading``, ``degree``,
+        ``profile_cells`` and ``checks`` go to
+        ``polarfeec.Equilibrium.from_geqdsk``, ``representation`` and
+        ``regularity`` too; the rest go to `PolarFEECEquilibrium`.
+        """
+        polarfeec = _require_polarfeec()
+        options = cls._take(kwargs, _EQUILIBRIUM_OPTIONS)
+        load = cls._take(
+            kwargs, tuple(k for k in _TOKAMAK_OPTIONS if k != "time")
+        )
+        equilibrium = polarfeec.Equilibrium.from_geqdsk(
+            str(path), **options, **load
+        )
+        return cls(equilibrium, **kwargs)
+
+    @classmethod
+    def from_imas(cls, path: str | Path, **kwargs) -> PolarFEECEquilibrium:
+        """Return a time slice of an IMAS ``equilibrium`` IDS in HDF5 files.
+
+        ``time`` selects the slice, ``cocos`` reads the COCOS convention from the
+        data dictionary when omitted, and the remaining tokamak options go to
+        ``polarfeec.Equilibrium.from_imas`` as in :meth:`from_geqdsk`; the rest go
+        to `PolarFEECEquilibrium`.
+        """
+        polarfeec = _require_polarfeec()
+        options = cls._take(kwargs, _EQUILIBRIUM_OPTIONS)
+        load = cls._take(kwargs, _TOKAMAK_OPTIONS)
+        equilibrium = polarfeec.Equilibrium.from_imas(
+            str(path), **options, **load
+        )
+        return cls(equilibrium, **kwargs)
+
+    @classmethod
+    def from_circular_torus(cls, **kwargs) -> PolarFEECEquilibrium:
+        """Return PolarFEEC's analytic circular large-aspect-ratio tokamak.
+
+        ``representation`` and ``regularity`` and the analytic equilibrium's
+        arguments (``major``, ``minor``, ``B0``, ``iota``, ``q``, ``pitch``,
+        ``pressure``, ``radial_cells``) go to
+        ``polarfeec.Equilibrium.circular_torus``; the rest go to
+        `PolarFEECEquilibrium`.
+        """
+        polarfeec = _require_polarfeec()
+        options = cls._take(
+            kwargs,
+            _EQUILIBRIUM_OPTIONS
+            + ("major", "minor", "B0", "iota", "q", "pitch", "pressure", "radial_cells"),
+        )
+        equilibrium = polarfeec.Equilibrium.circular_torus(**options)
+        return cls(equilibrium, **kwargs)
+
+    @classmethod
+    def from_screw_pinch(cls, **kwargs) -> PolarFEECEquilibrium:
+        """Return PolarFEEC's analytic screw-pinch equilibrium on a cylinder.
+
+        ``representation`` and ``regularity`` and the equilibrium's arguments
+        (``radius``, ``major``, ``B0``, ``iota``, ``q``, ``Bz``, ``pressure``,
+        ``p_edge``, ``radial_cells``) go to
+        ``polarfeec.Equilibrium.screw_pinch``; the rest go to
+        `PolarFEECEquilibrium`.
+        """
+        polarfeec = _require_polarfeec()
+        options = cls._take(
+            kwargs,
+            _EQUILIBRIUM_OPTIONS
+            + (
+                "radius",
+                "major",
+                "B0",
+                "iota",
+                "q",
+                "Bz",
+                "pressure",
+                "p_edge",
+                "radial_cells",
+            ),
+        )
+        equilibrium = polarfeec.Equilibrium.screw_pinch(**options)
+        return cls(equilibrium, **kwargs)
 
     @classmethod
     def from_gvec_files(
@@ -97,9 +246,7 @@ class PolarFEECEquilibrium:
     ) -> PolarFEECEquilibrium:
         """Return the equilibrium of a GVEC parameter file and state file."""
         polarfeec = _require_polarfeec()
-        options = {
-            k: kwargs.pop(k) for k in ("representation", "regularity") if k in kwargs
-        }
+        options = cls._take(kwargs, _EQUILIBRIUM_OPTIONS)
         equilibrium = polarfeec.Equilibrium(
             (str(parameterfile), str(statefile)), **options
         )
@@ -185,7 +332,18 @@ class PolarFEECEquilibrium:
         return r[0], r_r, r_t, z_r, z_t, strength, iota
 
     def flux_surfaces(self, rho_edges, **kwargs) -> FluxSurfaces:
-        """Return the shells, see `FluxSurfaces.from_flux_coordinates`."""
-        return FluxSurfaces.from_flux_coordinates(
+        """Return the shells, see `FluxSurfaces.from_flux_coordinates`.
+
+        When the installed ``polarfeec`` exposes its flux-surface integration
+        (PolarFEEC.jl's PF2 API), the shell volumes are taken from it instead of
+        the radial quadrature of the finite-difference shape; the other shell
+        quantities come from the surface samples.
+        """
+        surfaces = FluxSurfaces.from_flux_coordinates(
             self._shape, self.nfp, rho_edges, **kwargs
         )
+        flux_surfaces = getattr(self.equilibrium, "flux_surfaces", None)
+        if flux_surfaces is not None:
+            volumes = np.asarray(flux_surfaces(rho_edges).volume, dtype=float)
+            surfaces = replace(surfaces, volume=volumes)
+        return surfaces
