@@ -142,9 +142,7 @@ class PolarFEECEquilibrium:
             )
         elif cls._is_imas_path(path) or "time" in kwargs:
             load = cls._take(kwargs, _TOKAMAK_OPTIONS)
-            equilibrium = polarfeec.Equilibrium.from_imas(
-                str(path), **options, **load
-            )
+            equilibrium = polarfeec.Equilibrium.from_imas(str(path), **options, **load)
         else:
             load = cls._take(kwargs, _TOKAMAK_OPTIONS)
             if load:
@@ -167,12 +165,8 @@ class PolarFEECEquilibrium:
         """
         polarfeec = _require_polarfeec()
         options = cls._take(kwargs, _EQUILIBRIUM_OPTIONS)
-        load = cls._take(
-            kwargs, tuple(k for k in _TOKAMAK_OPTIONS if k != "time")
-        )
-        equilibrium = polarfeec.Equilibrium.from_geqdsk(
-            str(path), **options, **load
-        )
+        load = cls._take(kwargs, tuple(k for k in _TOKAMAK_OPTIONS if k != "time"))
+        equilibrium = polarfeec.Equilibrium.from_geqdsk(str(path), **options, **load)
         return cls(equilibrium, **kwargs)
 
     @classmethod
@@ -187,9 +181,7 @@ class PolarFEECEquilibrium:
         polarfeec = _require_polarfeec()
         options = cls._take(kwargs, _EQUILIBRIUM_OPTIONS)
         load = cls._take(kwargs, _TOKAMAK_OPTIONS)
-        equilibrium = polarfeec.Equilibrium.from_imas(
-            str(path), **options, **load
-        )
+        equilibrium = polarfeec.Equilibrium.from_imas(str(path), **options, **load)
         return cls(equilibrium, **kwargs)
 
     @classmethod
@@ -206,7 +198,16 @@ class PolarFEECEquilibrium:
         options = cls._take(
             kwargs,
             _EQUILIBRIUM_OPTIONS
-            + ("major", "minor", "B0", "iota", "q", "pitch", "pressure", "radial_cells"),
+            + (
+                "major",
+                "minor",
+                "B0",
+                "iota",
+                "q",
+                "pitch",
+                "pressure",
+                "radial_cells",
+            ),
         )
         equilibrium = polarfeec.Equilibrium.circular_torus(**options)
         return cls(equilibrium, **kwargs)

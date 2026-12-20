@@ -25,9 +25,7 @@ def test_circular_torus_is_a_magnetic_equilibrium(torus):
     assert not torus.has_wall
     assert torus.nfp == 1
     axis = np.array([3.0, 0.0, 0.0])
-    np.testing.assert_allclose(
-        np.linalg.norm(torus.field_at(axis)), 1.0, rtol=1e-8
-    )
+    np.testing.assert_allclose(np.linalg.norm(torus.field_at(axis)), 1.0, rtol=1e-8)
     inside = np.array([[3.3, 0.2, 0.1]])
     rho = torus.rho_at(inside)
     assert 0.0 < rho[0] < 1.0
@@ -44,9 +42,7 @@ def test_circular_torus_flux_surfaces(torus):
     np.testing.assert_allclose(
         np.sum(shells.volume), 2.0 * np.pi**2 * major * minor**2, rtol=1e-6
     )
-    np.testing.assert_allclose(
-        np.sum(shells.area), np.pi * minor**2, rtol=1e-5
-    )
+    np.testing.assert_allclose(np.sum(shells.area), np.pi * minor**2, rtol=1e-5)
     np.testing.assert_allclose(shells.safety_factor, 1.0 / 0.8, rtol=1e-8)
     dataset = shells.to_dataset()
     assert dataset.attrs["radial_coordinate"] == "toroidal"
