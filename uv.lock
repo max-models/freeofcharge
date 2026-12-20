@@ -27,6 +27,7 @@ conflicts = [[
 [manifest]
 overrides = [
     { name = "cunumpy", git = "https://github.com/max-models/cunumpy?branch=devel" },
+    { name = "plasma-data", git = "https://github.com/max-models/plasma-data?branch=flux-profiles" },
     { name = "scope-profiler", git = "https://github.com/max-models/scope-profiler?branch=devel" },
 ]
 
@@ -2139,7 +2140,7 @@ requires-dist = [
     { name = "nbformat", marker = "extra == 'docs'", specifier = ">=5.11.1" },
     { name = "numpy" },
     { name = "opencr", marker = "extra == 'cr'", git = "https://github.com/max-models/opencr?branch=devel" },
-    { name = "plasma-data", git = "https://github.com/max-models/plasma-data?branch=devel" },
+    { name = "plasma-data", git = "https://github.com/max-models/plasma-data?branch=flux-profiles" },
     { name = "plasma-params", git = "https://github.com/max-models/plasma-params?branch=devel" },
     { name = "plasma-plots", marker = "extra == 'coils'", git = "https://github.com/max-models/plasma-plots?branch=devel" },
     { name = "plasma-plots", extras = ["scene", "web"], marker = "extra == 'docs'", git = "https://github.com/max-models/plasma-plots?branch=devel" },
@@ -5525,7 +5526,7 @@ wheels = [
 [[package]]
 name = "plasma-data"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/plasma-data?branch=devel#42a8727ded12d5a47d1406dd0f9a7b315644a0de" }
+source = { git = "https://github.com/max-models/plasma-data?branch=flux-profiles#55dd492e282cc740d699ea214595723b28c887e7" }
 dependencies = [
     { name = "methodcard" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
