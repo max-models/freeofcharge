@@ -7,8 +7,13 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- takeout is renamed plasma-data (`import plasma_data`, the `markers` extra), from PyPI;
-  `takeout_module` is `plasma_data_module`.
+- takeout is renamed plasma-data (`import plasma_data`), from PyPI; it is a direct
+  dependency and `plasma_data_module` is gone.
+- The profile and distribution datasets follow plasma-data's output layout
+  (`max-models-output-1.0`): `Conventions` and provenance, `rho` in [0, 1] and the shell
+  volumes, the fast-ion distribution on `(rho, energy, pitch)` and the fixed profile units, so
+  `plasma_data.validate` and `plasma_data.write` accept them; the `run` command writes with
+  `plasma_data.write`.
 - The equilibrium grid is mpiarray's `Grid` (moved there from simgeometry); mpiarray is a
   direct dependency.
 - The chain test runs only its devel flavour on pull requests into `devel`; the PyPI flavour
@@ -260,8 +265,8 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   cached on the surfaces. On the ITER-like case (5000 markers, 2 cm steps) the deposition
   is about 50 times faster on the GPU than with NumPy, the slowing down about 10 times
   (warm); `benchmarks/gpu/benchmark.py --compare` prints the stages.
-- `NeutralBeam.from_dataset` reads plasma-data's beam-marker layout (`plasma_data.beam_markers`, the
-  new `markers` extra), checked on reading; markers in the beamline frame are placed with a
+- `NeutralBeam.from_dataset` reads plasma-data's beam-marker layout (`plasma_data.beam_markers`),
+  checked on reading; markers in the beamline frame are placed with a
   `plasma_data.Placement` (`placement=`, in a parameter file `origin`, `direction`, `up` and
   `axis_point` of a `markers` beam). The old layout without `Conventions` is no longer read.
 - Beams and depositions carry the mass of their atoms (`NeutralBeam.mass`, `Deposition.mass`,

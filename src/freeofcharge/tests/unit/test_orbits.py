@@ -375,7 +375,10 @@ def test_orbits_reproduce_the_local_slowing_down():
     assert result.particles.sum() == pytest.approx(
         np.sum(local.fast_ion_density * surfaces.volume), rel=0.03
     )
+    import plasma_data
+
     profiles = result.to_dataset()
+    assert plasma_data.validate(profiles) == []
     assert profiles.fast_ion_density.attrs["units"] == "1/m^3"
     assert profiles.attrs["stored_energy"] == pytest.approx(result.stored_energy)
 

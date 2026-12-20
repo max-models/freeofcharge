@@ -71,7 +71,11 @@ the **[charge-exchange losses](/freeofcharge/numerics/charge-exchange/)** on bac
 the first-orbit redistribution of the births (**[orbit width](/freeofcharge/numerics/orbit-width/)**),
 the **[shine-through loads](/freeofcharge/numerics/shine-through/)** on the wall, and
 **[stopping tables](/freeofcharge/numerics/stopping-tables/)** for other stopping models.
-`run_nbi` calls the pipeline and these in one go. For transport codes, the
+`run_nbi` calls the pipeline and these in one go. The profile datasets are written in
+[plasma-data](https://github.com/max-models/plasma-data)'s output layout over $\rho$
+(`max-models-output-1.0`), with the shell volumes alongside and the fast-ion distribution
+$f(\rho, E, \xi)$ on `(rho, energy, pitch)`, so they can be checked with
+`plasma_data.validate` and compared or plotted without conversion. For transport codes, the
 **[transport geometry](/freeofcharge/numerics/transport-geometry/)** gives the flux-surface
 averages ($V'$, $\langle|\nabla\rho|^2\rangle$, $\langle 1/R^2\rangle$, ...) of an equilibrium.
 

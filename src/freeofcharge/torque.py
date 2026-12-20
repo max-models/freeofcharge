@@ -66,6 +66,7 @@ from methodcard import method
 from plasma_params.units import to_unit
 from plasmacoll.constants import ELEMENTARY_CHARGE
 
+from freeofcharge._output import output_dataset
 from freeofcharge._profiling import PROFILE_TAGS
 from freeofcharge.deposition import allreduce
 from freeofcharge.equilibrium import Equilibrium, rho_coordinate
@@ -361,7 +362,7 @@ def beam_torque(
         units="N m",
     )
     rho_centres = 0.5 * (surfaces.rho_edges[1:] + surfaces.rho_edges[:-1])
-    return xr.Dataset(
+    dataset = xr.Dataset(
         variables,
         coords={
             "rho": ("rho", rho_centres, rho_coordinate(surfaces.radial_coordinate)),
@@ -369,3 +370,4 @@ def beam_torque(
         },
         attrs=attrs,
     )
+    return output_dataset(dataset)

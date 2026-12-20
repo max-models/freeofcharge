@@ -160,7 +160,10 @@ def test_deuterium_beam_into_tritium(setup):
 def test_dataset_and_errors(setup):
     equilibrium, surfaces, plasma, deposition = setup
     rates = neutron_rates(deposition, plasma, surfaces, reaction="D(d,p)T")
+    import plasma_data
+
     data = rates.to_dataset()
+    assert plasma_data.validate(data) == []
     assert not rates.neutron
     assert data.beam_target_rate.attrs["long_name"] == "beam-target reaction rate"
     assert data.beam_target_emissivity.values == pytest.approx(

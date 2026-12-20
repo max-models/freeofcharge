@@ -37,6 +37,7 @@ import numpy as np
 import xarray as xr
 from maybempi import MPI
 from methodcard import method
+from plasma_data import beam_markers
 from plasma_params.units import to_unit
 from plasmacoll import ParticleArrays, make_rng
 from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
@@ -46,6 +47,7 @@ try:
 except ImportError:  # simgeometry before the polygon's analytic crossings
     RevolvedPolygon = None  # type: ignore[assignment, misc]
 
+from freeofcharge._output import output_dataset
 from freeofcharge.beam import NeutralBeam
 from freeofcharge.equilibrium import (
     FluxSurfaces,
@@ -265,13 +267,11 @@ class Deposition:
         hybrid code (PolarPIC's markers); summed over the ranks, the power equals the
         absorbed power.
         """
-        from freeofcharge.beam import plasma_data_module
-
         births = self.births
         beamlet = None
         if self.beamlet is not None and self.birth_marker is not None:
             beamlet = np.asarray(self.beamlet)[np.asarray(self.birth_marker, int)]
-        return plasma_data_module().beam_markers(
+        return beam_markers(
             np.asarray(xp.to_numpy(births.positions), dtype=float).T,
             np.asarray(xp.to_numpy(births.velocities), dtype=float).T,
             np.asarray(xp.to_numpy(births.weights), dtype=float),
@@ -311,7 +311,12 @@ class Deposition:
                 self.birth_rate / surfaces.volume,
                 {"long_name": "birth rate density", "units": "1/(m^3 s)"},
             )
-        return xr.Dataset(
+            variables["volume"] = (
+                "rho",
+                surfaces.volume,
+                {"long_name": "shell volume", "units": "m^3"},
+            )
+        dataset = xr.Dataset(
             variables,
             coords={"rho": ("rho", rho, rho_coordinate(self.radial_coordinate))},
             attrs={
@@ -322,6 +327,7 @@ class Deposition:
                 "shine_through_fraction": self.shine_through_fraction,
             },
         )
+        return output_dataset(dataset)
 
 
 def allreduce(values, comm: MPI.Comm | None):

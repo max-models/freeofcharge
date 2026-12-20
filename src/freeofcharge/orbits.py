@@ -57,8 +57,9 @@ import scope_profiler as sp
 import xarray as xr
 from methodcard import method
 from plasma_params.units import to_unit
-from plasmacoll.constants import ELEMENTARY_CHARGE
+from plasmacoll.constants import ELECTRON_MASS, ELEMENTARY_CHARGE
 
+from freeofcharge._output import output_dataset
 from freeofcharge._profiling import PROFILE_TAGS
 from freeofcharge.equilibrium import rho_coordinate
 from freeofcharge.gridded_equilibrium import GriddedEquilibrium
@@ -677,7 +678,7 @@ class OrbitFollowing:
         """Return the profiles on the shell centres, as `freeofcharge.SlowingDown.to_dataset`."""
         rho = 0.5 * (self.rho_edges[1:] + self.rho_edges[:-1])
         heating = np.stack([self.electron_heating, self.ion_heating])
-        return xr.Dataset(
+        dataset = xr.Dataset(
             {
                 "heating": (
                     ("species", "rho"),
@@ -704,6 +705,11 @@ class OrbitFollowing:
                     _E * self.parallel_flow / self.volume,
                     {"long_name": "fast-ion current density", "units": "A/m^2"},
                 ),
+                "volume": (
+                    "rho",
+                    self.volume,
+                    {"long_name": "shell volume", "units": "m^3"},
+                ),
             },
             coords={
                 "rho": ("rho", rho, rho_coordinate(self.radial_coordinate)),
@@ -717,8 +723,11 @@ class OrbitFollowing:
                 "lost_power": self.lost_power,
                 "numerical_power": self.numerical_power,
                 "alive_power": self.alive_power,
+                "mass": [ELECTRON_MASS, 0.0],
+                "charge": [-ELEMENTARY_CHARGE, 0.0],
             },
         )
+        return output_dataset(dataset)
 
     def losses(self) -> xr.Dataset:
         """Return the lost markers (all loss fates): where, when, energy, pitch, power."""

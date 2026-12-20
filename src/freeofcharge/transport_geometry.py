@@ -29,6 +29,7 @@ import numpy as np
 import xarray as xr
 from methodcard import method
 
+from freeofcharge._output import output_dataset
 from freeofcharge.equilibrium import effective_trapped_fraction, rho_coordinate
 
 __all__ = ["surface_geometry"]
@@ -170,7 +171,7 @@ def surface_geometry(
     attrs = {"nfp": int(nfp), "radial_coordinate": radial_coordinate}
     if toroidal_flux_edge is not None:
         attrs["toroidal_flux_edge"] = float(toroidal_flux_edge)
-    return xr.Dataset(
+    dataset = xr.Dataset(
         {
             name: ("rho", np.asarray(values), {"long_name": long, "units": units})
             for name, (values, long, units) in variables.items()
@@ -178,3 +179,4 @@ def surface_geometry(
         coords=coords,
         attrs=attrs,
     )
+    return output_dataset(dataset)

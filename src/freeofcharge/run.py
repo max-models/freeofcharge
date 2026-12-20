@@ -45,13 +45,16 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import plasma_data
 import scope_profiler as sp
 import xarray as xr
 from maybempi import MPI
+from plasma_data import Placement, read_beam_markers
 from plasmacoll.fusion import FUSION_REACTIONS
 
+from freeofcharge._output import output_dataset
 from freeofcharge._profiling import PROFILE_TAGS
-from freeofcharge.beam import NeutralBeam, plasma_data_module, tangential_injection
+from freeofcharge.beam import NeutralBeam, tangential_injection
 from freeofcharge.deposition import Deposition, deposit
 from freeofcharge.equilibrium import (
     Equilibrium,
@@ -764,7 +767,8 @@ def run_nbi(
         coords["component"] = list(COMPONENTS)
     if reactions:
         coords["reaction"] = reactions
-    return xr.Dataset(variables, coords=coords, attrs=attrs)
+    dataset = xr.Dataset(variables, coords=coords, attrs=attrs)
+    return output_dataset(dataset, parameters=attrs.get("parameters"))
 
 
 def summary(dataset: xr.Dataset) -> str:
@@ -1268,14 +1272,14 @@ def _build_beam(
             raise ParameterError(
                 f"beams[{i}]: placing the markers needs both origin and direction"
             )
-        placement = plasma_data_module().Placement(
+        placement = Placement(
             table["origin"],
             table["direction"],
             table.get("up", (0.0, 0.0, 1.0)),
             table.get("axis_point", 0.0),
         )
     return NeutralBeam.from_dataset(
-        plasma_data_module().read_beam_markers(_path(table["path"], base)),
+        read_beam_markers(_path(table["path"], base)),
         placement=placement,
         mass_number=table.get("mass_number"),
         comm=comm,
@@ -1401,7 +1405,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"freeofcharge: {args.params}: {error}", file=sys.stderr)
         return 2
     if args.output is not None:
-        dataset.to_netcdf(args.output)
+        plasma_data.write(dataset, args.output)
     if not args.quiet:
         print(summary(dataset))
         if args.output is not None:

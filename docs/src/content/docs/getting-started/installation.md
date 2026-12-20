@@ -30,14 +30,15 @@ which uv installs with it:
 | [plasmacoll](https://github.com/max-models/plasmacoll)      | the markers (`ParticleArrays`), random streams and constants  | GitHub, `devel`       |
 | [simgeometry](https://github.com/max-models/simgeometry)    | the grid and the boundary and wall polygons                   | GitHub, `devel`       |
 | [scope-profiler](https://github.com/max-models/scope-profiler) | the profiling regions (`freeofcharge.*`, off by default)    | PyPI                  |
+| [plasma-data](https://github.com/max-models/plasma-data)    | the output layout, beam-marker layout and field maps          | PyPI                  |
 
 plasmacoll and simgeometry come from their `devel` branches on GitHub, so uv needs `git`.
 
-The hand-off with a beamline model is optional: `uv add 'freeofcharge[markers]'` adds
-[plasma-data](https://github.com/max-models/plasma-data), the owner of the beam-marker layout that
-`NeutralBeam.from_dataset` reads and of the field maps `stray_field_map` writes;
-`'freeofcharge[chain]'` adds beamtracer, fluidplasma and tree-d-3d for the injector chain and the
-beamline stage (`freeofcharge.beamline`).
+The hand-off with a beamline model is optional: `'freeofcharge[chain]'` adds beamtracer,
+globalplasma and tree-d-3d for the injector chain and the beamline stage
+(`freeofcharge.beamline`). The beam markers (`NeutralBeam.from_dataset`) and field maps
+(`stray_field_map`) are in plasma-data's layouts, which freeofcharge uses for its own
+outputs too.
 
 ## GPUs and MPI
 

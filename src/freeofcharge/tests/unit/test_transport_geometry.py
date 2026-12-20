@@ -21,7 +21,10 @@ def _circular_torus(rho, major=3.0, minor=1.0, field=2.0, n_theta=64, n_zeta=8):
 def test_circular_torus_matches_the_analytic_averages():
     major, minor = 3.0, 1.0
     rho = np.array([0.1, 0.5, 0.9])
+    import plasma_data
+
     geo = surface_geometry(rho, *_circular_torus(rho, major, minor))
+    assert plasma_data.validate(geo) == []
     r = minor * rho
     np.testing.assert_allclose(
         geo.volume_derivative, 4.0 * np.pi**2 * major * minor**2 * rho, rtol=1e-12

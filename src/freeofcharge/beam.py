@@ -18,34 +18,15 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
 
 import cunumpy as xp
 import numpy as np
 from maybempi import MPI
 from methodcard import method
+from plasma_data import Placement, check_beam_markers, state_mass
 from plasma_params.units import to_array, to_unit
 from plasmacoll import ParticleArrays, make_rng
 from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
-
-if TYPE_CHECKING:
-    from plasma_data import Placement
-
-
-def plasma_data_module() -> Any:
-    """Return plasma-data, the owner of the beam-marker layout and the field maps.
-
-    Loaded on first use: the hand-off with a beamline model is the optional extra
-    ``markers``.
-    """
-    try:
-        import plasma_data
-    except ImportError as error:  # pragma: no cover - depends on the extra
-        raise ImportError(
-            "beam markers and field maps need plasma-data: uv pip install plasma-data"
-        ) from error
-    return plasma_data
-
 
 __all__ = ["NeutralBeam", "tangential_injection"]
 
@@ -312,7 +293,7 @@ class NeutralBeam:
         in the machine. ``mass_number`` defaults to the mass in atomic masses,
         rounded. The markers are split between the ranks of ``comm``.
         """
-        plasma_data_module().check_beam_markers(dataset)
+        check_beam_markers(dataset)
         frame = dataset.attrs["frame"]
         if frame == "beamline" and placement is None:
             raise ValueError(
@@ -321,7 +302,7 @@ class NeutralBeam:
             )
         if frame == "machine" and placement is not None:
             raise ValueError("the markers are already placed in the machine frame")
-        mass = plasma_data_module().state_mass(dataset, neutral)
+        mass = state_mass(dataset, neutral)
         if mass_number is None:
             mass_number = round(mass / ATOMIC_MASS)
         state = np.asarray(dataset["state"].values).astype(str)

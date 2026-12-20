@@ -53,14 +53,13 @@ accelerator and the neutralizer (picnic, globalplasma) into the plasma.
   duct transmission. `examples/injector_chain.py` scans RF power and
   neutralizer gas against the neutral power, driven current and
   shine-through.
-- **Beamline hand-off** (`NeutralBeam.from_dataset`, the `markers`
-  extra): the neutrals a beamline model hands on at the port,
-  beamtracer’s or picnic’s, in plasma-data’s beam-marker layout, placed
-  in the machine with a `plasma_data.Placement`; they keep their mass
-  and the index of their beamlet, so the deposition reports each
-  aperture’s share (`Deposition.beamlet_powers`). `stray_field_map`
-  gives the machine’s field back to the beamline as a field map in its
-  frame.
+- **Beamline hand-off** (`NeutralBeam.from_dataset`): the neutrals a
+  beamline model hands on at the port, beamtracer’s or picnic’s, in
+  plasma-data’s beam-marker layout, placed in the machine with a
+  `plasma_data.Placement`; they keep their mass and the index of their
+  beamlet, so the deposition reports each aperture’s share
+  (`Deposition.beamlet_powers`). `stray_field_map` gives the machine’s
+  field back to the beamline as a field map in its frame.
 - **Beamline** (`freeofcharge.beamline`, the `chain` extra): the beam
   from the grounded grid to the port traced by beamtracer (beamlets, gas
   neutralizer, residual-ion dump, duct with reionization), injected into
@@ -69,7 +68,9 @@ accelerator and the neutralizer (picnic, globalplasma) into the plasma.
 
 Arrays live on the cunumpy backend (NumPy or CuPy); with MPI (maybempi)
 every rank traces its own markers and the profiles are summed once.
-Results convert to xarray datasets for plasma-plots.
+Results convert to xarray datasets in plasma-data’s output layout
+(flux-surface profiles over `rho`, distributions over
+`(rho, energy, pitch)`) for plasma-plots and code-to-code comparisons.
 
 Not modelled: charge-exchange losses of fast ions, radial electric
 fields, anomalous transport.

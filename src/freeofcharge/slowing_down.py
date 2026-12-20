@@ -109,6 +109,7 @@ from plasma_params.units import to_unit
 from plasmacoll.constants import ELECTRON_MASS, ELEMENTARY_CHARGE
 from scipy import constants
 
+from freeofcharge._output import output_dataset
 from freeofcharge.deposition import allreduce
 from freeofcharge.equilibrium import rho_coordinate
 from freeofcharge.trapping import pitch_modes
@@ -903,7 +904,13 @@ class SlowingDown:
                 heating / surfaces.volume,
                 {"long_name": "heating", "units": "W/m^3"},
             )
-        return xr.Dataset(
+        if surfaces is not None:
+            densities["volume"] = (
+                "rho",
+                surfaces.volume,
+                {"long_name": "shell volume", "units": "m^3"},
+            )
+        dataset = xr.Dataset(
             {
                 "heating": (
                     ("species", "rho"),
@@ -943,8 +950,11 @@ class SlowingDown:
                 "thermalised_power": self.thermalised_power,
                 "trapped_births": self.trapped_births,
                 "birth_power": self.birth_power,
+                "mass": [ELECTRON_MASS, 0.0],
+                "charge": [-ELEMENTARY_CHARGE, 0.0],
             },
         )
+        return output_dataset(dataset)
 
 
 @method(

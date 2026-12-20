@@ -8,7 +8,7 @@ power bookkeeping from the accelerated beam to the heating. The stages continue 
 numbering of ``test_injector_chain``, and each names its stage, package and version
 when it raises.
 
-beamtracer has no PyPI release: without it or plasma-data the module is skipped.
+beamtracer has no PyPI release: without it the module is skipped.
 """
 
 from __future__ import annotations
@@ -19,7 +19,6 @@ import numpy as np
 import pytest
 
 pytest.importorskip("beamtracer", reason="the beamline needs freeofcharge[chain]")
-pytest.importorskip("plasma_data", reason="the hand-off needs freeofcharge[markers]")
 
 from beamtracer import beamline as tracer
 from plasma_data import BEAM_MARKERS_FORMAT, FieldMap, Placement, validate_beam_markers
