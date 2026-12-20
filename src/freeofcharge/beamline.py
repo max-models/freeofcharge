@@ -42,10 +42,11 @@ import numpy as np
 import xarray as xr
 from maybempi import MPI
 from methodcard import method
+from plasma_data import Placement
 from plasma_params.units import convert_units, unit_field
 from plasmacoll.constants import ELEMENTARY_CHARGE
 
-from freeofcharge.beam import NeutralBeam, plasma_data_module, tangential_injection
+from freeofcharge.beam import NeutralBeam, tangential_injection
 from freeofcharge.chain import DEUTERIUM_MASS, GAS_NEUTRALIZER
 from freeofcharge.deposition import Deposition, deposit
 from freeofcharge.equilibrium import MagneticEquilibrium
@@ -57,7 +58,7 @@ if TYPE_CHECKING:
     from beamtracer.neutralizer import TracedNeutralizer
     from beamtracer.optimization import Design, Evaluation, Problem
     from beamtracer.optimization.beamlet import NegativeIonBeamlet
-    from plasma_data import FieldMap, Placement
+    from plasma_data import FieldMap
 
 __all__ = [
     "Beamline",
@@ -624,9 +625,7 @@ class InjectorDesign:
     def placement(self) -> Placement:
         """Return where the beamline is: its port on the midplane, the axis tangential."""
         origin, direction = tangential_injection(self.tangency_radius, self.port_radius)
-        return plasma_data_module().Placement(
-            origin, direction, axis_point=self.beamline.port
-        )
+        return Placement(origin, direction, axis_point=self.beamline.port)
 
     @property
     def parameters(self) -> dict[str, str]:

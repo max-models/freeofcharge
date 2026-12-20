@@ -179,8 +179,11 @@ def test_rotational_transform_is_one_over_q(solovev):
 
 
 def test_flux_surfaces_convert_to_a_dataset(solovev):
+    import plasma_data
+
     surfaces = solovev.flux_surfaces(np.linspace(0.0, 1.0, 5), resolution=50)
     shells = surfaces.to_dataset()
+    assert plasma_data.validate(shells) == []
     np.testing.assert_allclose(shells.rho, surfaces.rho)
     np.testing.assert_allclose(shells.attrs["rho_edges"], surfaces.rho_edges)
     np.testing.assert_allclose(shells.volume, surfaces.volume)

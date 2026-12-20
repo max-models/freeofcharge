@@ -16,17 +16,13 @@ share one description of where the beamline is.
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import cunumpy as xp
 import numpy as np
 from methodcard import method
+from plasma_data import FieldMap, Placement
 from plasma_params.units import to_array
-
-from freeofcharge.beam import plasma_data_module
-
-if TYPE_CHECKING:
-    from plasma_data import FieldMap, Placement
 
 __all__ = ["stray_field_map"]
 
@@ -78,7 +74,7 @@ def stray_field_map(
         coordinates["y"] = to_array(y, "m", "y")
     if z is not None:
         coordinates["z"] = to_array(z, "m", "z")
-    return plasma_data_module().FieldMap.from_function(
+    return FieldMap.from_function(
         placement.field_in_beamline(machine_field),
         coordinates,
         kind="magnetic",

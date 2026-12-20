@@ -43,6 +43,7 @@ from plasma_params.units import (
     unit_metadata,
 )
 
+from freeofcharge._output import output_dataset
 from freeofcharge.beam import NeutralBeam
 from freeofcharge.deposition import Deposition, deposit
 from freeofcharge.equilibrium import (
@@ -433,8 +434,13 @@ class SourceDepositions:
                 profiles["power"] / surfaces.volume,
                 {"long_name": "deposited power density", "units": "W/m^3"},
             )
+            variables["volume"] = (
+                "rho",
+                surfaces.volume,
+                {"long_name": "shell volume", "units": "m^3"},
+            )
         rho = 0.5 * (first.rho_edges[1:] + first.rho_edges[:-1])
-        return xr.Dataset(
+        dataset = xr.Dataset(
             variables,
             coords={
                 "source": sources,
@@ -443,6 +449,7 @@ class SourceDepositions:
             },
             attrs={"radial_coordinate": first.radial_coordinate},
         )
+        return output_dataset(dataset)
 
 
 def _flatten(sources: Iterable[BeamSource | InjectorBox]) -> list[BeamSource]:

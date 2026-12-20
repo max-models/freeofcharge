@@ -150,7 +150,11 @@ def test_slowing_down_conserves_the_absorbed_power(equilibrium):
         np.abs(steady.current_density) <= np.abs(steady.fast_ion_current_density)
     )
     assert steady.stored_energy > 0.0
+    import plasma_data
+
+    assert plasma_data.validate(result.to_dataset(surfaces)) == []
     profiles = steady.to_dataset(surfaces)
+    assert plasma_data.validate(profiles) == []
     np.testing.assert_allclose(
         profiles.heating_density.sel(species="ions"),
         steady.ion_heating / surfaces.volume,
@@ -268,7 +272,8 @@ def test_the_atom_mass_sets_the_power_not_the_stopping(equilibrium):
 
 
 def test_the_births_are_beam_markers_that_carry_the_absorbed_power(equilibrium):
-    plasma_data = pytest.importorskip("plasma_data")
+    import plasma_data
+
     plasma = Plasma.parabolic(2e19, 5e3, ions={"D": (2, 1, 1.0)})
     origin, direction = tangential_injection(R0, R0 + 3 * A)
     beam = NeutralBeam.gaussian(

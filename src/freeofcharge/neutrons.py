@@ -48,6 +48,7 @@ from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
 from plasmacoll.fusion import FUSION_REACTIONS, FusionReaction
 from scipy.interpolate import RegularGridInterpolator
 
+from freeofcharge._output import output_dataset
 from freeofcharge._profiling import PROFILE_TAGS
 from freeofcharge.deposition import allreduce
 from freeofcharge.equilibrium import rho_coordinate
@@ -179,7 +180,7 @@ class NeutronRates:
         def variable(values, name, units):
             return ("rho", values, {"long_name": name, "units": units})
 
-        return xr.Dataset(
+        dataset = xr.Dataset(
             {
                 "beam_target_rate": variable(
                     self.beam_target, f"beam-target {what} rate", "1/s"
@@ -207,6 +208,7 @@ class NeutronRates:
                 "birth_rate": self.birth_rate,
             },
         )
+        return output_dataset(dataset)
 
 
 def _reaction(reaction: str | FusionReaction) -> FusionReaction:

@@ -153,7 +153,12 @@ def test_totals_equal_the_steps_one_by_one(single, equilibrium, plasma, surfaces
 
 
 def test_dataset_layout_and_units(single):
+    import plasma_data
+
     _, ds = single
+    assert plasma_data.validate(ds) == []
+    assert ds.attrs["Conventions"] == plasma_data.FORMAT
+    assert ds.attrs["code"] == "freeofcharge"
     assert list(ds.source.values) == ["beam1"]
     assert "component" not in ds.dims
     assert ds.sizes["rho"] == 10 and ds.sizes["rho_edge"] == 11

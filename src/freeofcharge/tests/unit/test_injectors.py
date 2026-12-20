@@ -162,7 +162,10 @@ def test_deposit_sources_per_component_with_a_wall(walled):
         rho_edges=np.linspace(0, 1, 6),
     )
     assert result.sources == ["A", "B"]
+    import plasma_data
+
     ds = result.to_dataset(walled.flux_surfaces(np.linspace(0, 1, 6)))
+    assert plasma_data.validate(ds) == []
     assert ds.birth_rate.dims == ("source", "component", "rho")
     a = ds.sel(source="A")
     np.testing.assert_allclose(

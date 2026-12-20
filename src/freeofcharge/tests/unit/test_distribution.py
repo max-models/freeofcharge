@@ -178,8 +178,12 @@ def test_classical_slowing_down_and_gaffey_pitch():
 def test_moments_reproduce_slow_down(tokamak_deposition):
     deposition, plasma, surfaces = tokamak_deposition
     local = foc.slow_down(deposition, plasma, surfaces, orbit_average=False)
+    import plasma_data
+
     ds = slowing_down_distribution(deposition, plasma, surfaces, energy_bins=96)
+    assert plasma_data.validate(ds) == []
     moments = distribution_moments(ds)
+    assert plasma_data.validate(moments) == []
     density = moments.fast_ion_density.values
     assert density == pytest.approx(local.fast_ion_density, rel=1e-3)
     pressure = moments.fast_ion_pressure.values

@@ -60,6 +60,7 @@ from methodcard import method
 from plasma_params.units import to_unit
 from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
 
+from freeofcharge._output import output_dataset
 from freeofcharge._profiling import PROFILE_TAGS
 from freeofcharge.deposition import allreduce
 from freeofcharge.equilibrium import rho_coordinate
@@ -156,17 +157,22 @@ def _dataset(
     with np.errstate(invalid="ignore", divide="ignore"):
         f = counts / (np.asarray(volume, dtype=float)[:, None, None] * widths)
     rho = 0.5 * (rho_edges[1:] + rho_edges[:-1])
-    return xr.Dataset(
+    rho_attrs = rho_coordinate(radial_coordinate)
+    dataset = xr.Dataset(
         {
             "f": (
                 ("rho", "energy", "pitch"),
                 f,
                 {"long_name": "fast-ion distribution", "units": "1/(m^3 eV)"},
             ),
-            "volume": ("rho", np.asarray(volume, dtype=float), {"units": "m^3"}),
+            "volume": (
+                "rho",
+                np.asarray(volume, dtype=float),
+                {"long_name": "shell volume", "units": "m^3"},
+            ),
         },
         coords={
-            "rho": ("rho", rho, rho_coordinate(radial_coordinate)),
+            "rho": ("rho", rho, rho_attrs),
             "energy": (
                 "energy",
                 0.5 * (energy_edges[1:] + energy_edges[:-1]),
@@ -175,18 +181,27 @@ def _dataset(
             "pitch": (
                 "pitch",
                 0.5 * (pitch_edges[1:] + pitch_edges[:-1]),
-                {"long_name": r"$\xi = v_\parallel / v$"},
+                {"long_name": r"$\xi = v_\parallel / v$", "units": "1"},
             ),
-            "rho_edge": ("rho_edge", np.asarray(rho_edges, dtype=float)),
+            "rho_edge": (
+                "rho_edge",
+                np.asarray(rho_edges, dtype=float),
+                {**rho_attrs, "long_name": "shell edge"},
+            ),
             "energy_edge": (
                 "energy_edge",
                 np.asarray(energy_edges, dtype=float),
-                {"units": "eV"},
+                {"long_name": "energy edge", "units": "eV"},
             ),
-            "pitch_edge": ("pitch_edge", np.asarray(pitch_edges, dtype=float)),
+            "pitch_edge": (
+                "pitch_edge",
+                np.asarray(pitch_edges, dtype=float),
+                {"long_name": "pitch edge", "units": "1"},
+            ),
         },
         attrs={"radial_coordinate": radial_coordinate, **attrs},
     )
+    return output_dataset(dataset)
 
 
 def _slowing_down_distribution(
@@ -501,7 +516,7 @@ def distribution_moments(ds: xr.Dataset) -> xr.Dataset:
 
     with np.errstate(invalid="ignore", divide="ignore"):
         anisotropy = perpendicular / parallel
-    return xr.Dataset(
+    dataset = xr.Dataset(
         {
             "fast_ion_density": var(density, "fast-ion density", "1/m^3"),
             "fast_ion_pressure": var(
@@ -516,3 +531,4 @@ def distribution_moments(ds: xr.Dataset) -> xr.Dataset:
         },
         attrs={"radial_coordinate": ds.attrs.get("radial_coordinate", "unspecified")},
     )
+    return output_dataset(dataset)

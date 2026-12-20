@@ -126,7 +126,10 @@ def test_ion_momentum_drag_includes_the_deflection(plasma):
 def test_all_birth_angular_momentum_ends_up_in_the_plasma(
     co, plasma, surfaces, equilibrium
 ):
+    import plasma_data
+
     torque = beam_torque(co, plasma, surfaces, equilibrium)
+    assert plasma_data.validate(torque) == []
     a = torque.attrs
     births = co.births
     x, v, w = births.positions, births.velocities, births.weights

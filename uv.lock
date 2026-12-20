@@ -2020,6 +2020,7 @@ dependencies = [
     { name = "mpiarray" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "plasma-data" },
     { name = "plasma-params" },
     { name = "plasmacoll" },
     { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
@@ -2035,7 +2036,6 @@ dependencies = [
 chain = [
     { name = "beamtracer" },
     { name = "globalplasma" },
-    { name = "plasma-data" },
     { name = "tree-d-3d" },
 ]
 coils = [
@@ -2063,7 +2063,6 @@ dev = [
     { name = "nbclient" },
     { name = "nbformat" },
     { name = "opencr" },
-    { name = "plasma-data" },
     { name = "plasma-plots", extra = ["scene", "web"], marker = "extra == 'extra-12-freeofcharge-dev' or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
     { name = "pre-commit" },
     { name = "pyccel" },
@@ -2087,16 +2086,12 @@ docs = [
     { name = "nbclient" },
     { name = "nbformat" },
     { name = "opencr" },
-    { name = "plasma-data" },
     { name = "plasma-plots", extra = ["scene", "web"], marker = "extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs' or extra != 'extra-12-freeofcharge-struphy'" },
     { name = "tree-d-3d" },
     { name = "vmecpp" },
 ]
 gvec = [
     { name = "gvec" },
-]
-markers = [
-    { name = "plasma-data" },
 ]
 struphy = [
     { name = "struphy" },
@@ -2109,7 +2104,6 @@ test = [
     { name = "gvec" },
     { name = "methodcard", extra = ["symbolic"] },
     { name = "opencr" },
-    { name = "plasma-data" },
     { name = "plasma-plots" },
     { name = "pyccel" },
     { name = "pytest" },
@@ -2130,7 +2124,6 @@ requires-dist = [
     { name = "freeofcharge", extras = ["chain", "coils", "cr", "gvec", "vmec"], marker = "extra == 'docs'" },
     { name = "freeofcharge", extras = ["chain", "coils", "cr", "gvec", "vmec"], marker = "extra == 'test'" },
     { name = "freeofcharge", extras = ["docs", "test"], marker = "extra == 'dev'" },
-    { name = "freeofcharge", extras = ["markers"], marker = "extra == 'chain'" },
     { name = "globalplasma", marker = "extra == 'chain'", git = "https://github.com/max-models/globalplasma?branch=devel" },
     { name = "griffe", marker = "extra == 'docs'" },
     { name = "gvec", marker = "extra == 'gvec'", specifier = ">=1.5" },
@@ -2146,7 +2139,7 @@ requires-dist = [
     { name = "nbformat", marker = "extra == 'docs'", specifier = ">=5.11.1" },
     { name = "numpy" },
     { name = "opencr", marker = "extra == 'cr'", git = "https://github.com/max-models/opencr?branch=devel" },
-    { name = "plasma-data", marker = "extra == 'markers'", git = "https://github.com/max-models/plasma-data?branch=devel" },
+    { name = "plasma-data", git = "https://github.com/max-models/plasma-data?branch=devel" },
     { name = "plasma-params", git = "https://github.com/max-models/plasma-params?branch=devel" },
     { name = "plasma-plots", marker = "extra == 'coils'", git = "https://github.com/max-models/plasma-plots?branch=devel" },
     { name = "plasma-plots", extras = ["scene", "web"], marker = "extra == 'docs'", git = "https://github.com/max-models/plasma-plots?branch=devel" },
@@ -2167,7 +2160,7 @@ requires-dist = [
     { name = "vmecpp", marker = "extra == 'vmec'", specifier = ">=0.9" },
     { name = "xarray" },
 ]
-provides-extras = ["dev", "docs", "chain", "coils", "cr", "desc", "gvec", "markers", "struphy", "vmec", "test"]
+provides-extras = ["dev", "docs", "chain", "coils", "cr", "desc", "gvec", "struphy", "vmec", "test"]
 
 [[package]]
 name = "frozenlist"

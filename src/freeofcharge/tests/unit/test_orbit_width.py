@@ -115,7 +115,10 @@ def test_power_is_conserved_minus_the_prompt_losses(benchmark):
     assert abs(steady.power_balance) < 1e-10
     # the redistribution matrix: rows are the shells' confined shares
     matrix = first.redistribution()
+    import plasma_data
+
     data = first.to_dataset(surfaces)
+    assert plasma_data.validate(data) == []
     np.testing.assert_allclose(
         data.zero_width_power.values @ matrix, first.power, rtol=1e-10, atol=1e-6
     )

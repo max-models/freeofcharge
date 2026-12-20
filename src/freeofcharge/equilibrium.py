@@ -43,6 +43,7 @@ from scipy.interpolate import RectBivariateSpline, RegularGridInterpolator
 from simgeometry.objects.polygon import Polygon
 
 from freeofcharge import geqdsk
+from freeofcharge._output import output_dataset
 
 __all__ = [
     "Equilibrium",
@@ -79,6 +80,7 @@ def rho_coordinate(radial_coordinate: str) -> dict[str, str]:
         radial_coordinate, (r"$\rho$", "unspecified flux label")
     )
     return {
+        "units": "1",
         "long_name": label,
         "definition": definition,
         "radial_coordinate": radial_coordinate,
@@ -310,19 +312,19 @@ class FluxSurfaces:
             "inverse_aspect_ratio": (
                 "rho",
                 self.inverse_aspect_ratio,
-                {"long_name": "inverse aspect ratio"},
+                {"long_name": "inverse aspect ratio", "units": "1"},
             ),
         }
         if self.safety_factor is not None:
             variables["safety_factor"] = (
                 "rho",
                 self.safety_factor,
-                {"long_name": "safety factor $q$"},
+                {"long_name": "safety factor $q$", "units": "1"},
             )
             variables["rotational_transform"] = (
                 "rho",
                 1.0 / self.safety_factor,
-                {"long_name": r"rotational transform $\iota$"},
+                {"long_name": r"rotational transform $\iota$", "units": "1"},
             )
         if self.major_radius is not None:
             variables["major_radius"] = (
@@ -334,9 +336,9 @@ class FluxSurfaces:
             variables["trapped_fraction"] = (
                 "rho",
                 self.trapped_fraction,
-                {"long_name": "trapped fraction"},
+                {"long_name": "trapped fraction", "units": "1"},
             )
-        return xr.Dataset(
+        dataset = xr.Dataset(
             variables,
             coords={"rho": ("rho", self.rho, rho_coordinate(self.radial_coordinate))},
             attrs={
@@ -345,6 +347,7 @@ class FluxSurfaces:
                 "axisymmetric": int(self.axisymmetric),
             },
         )
+        return output_dataset(dataset)
 
     def surface_average(self, values) -> np.ndarray:
         """Return the flux-surface average of ``values`` given at the field points."""

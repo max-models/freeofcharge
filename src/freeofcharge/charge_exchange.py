@@ -61,6 +61,7 @@ from plasma_params.units import to_array, to_unit
 from plasmacoll.charge_exchange import proton_hydrogen_charge_exchange
 from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
 
+from freeofcharge._output import output_dataset
 from freeofcharge._profiling import PROFILE_TAGS
 from freeofcharge.deposition import allreduce
 from freeofcharge.slowing_down import (
@@ -336,7 +337,7 @@ class ChargeExchangeSlowingDown:
             {"long_name": "fast-neutral flux", "units": "1/(s eV)"},
         )
         data.attrs.update(cx_power=self.cx_power, cx_lost_fraction=self.lost_fraction)
-        return data
+        return output_dataset(data)
 
 
 def _neutrals_per_birth(neutral_density, rho, shell, n_shells):

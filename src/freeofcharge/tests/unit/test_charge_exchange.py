@@ -260,7 +260,10 @@ def test_fast_neutral_spectrum_and_dataset(setup):
     # no fast neutral above the birth energy (60 keV, a narrow spread)
     above = result.fast_neutral_spectrum[:, edges[:-1] >= 61e3]
     assert np.all(above == 0.0)
+    import plasma_data
+
     data = result.to_dataset(surfaces)
+    assert plasma_data.validate(data) == []
     assert data.cx_loss.attrs["units"] == "W"
     assert data.fast_neutral_spectrum.attrs["units"] == "1/(s eV)"
     assert data.energy.size == 70
