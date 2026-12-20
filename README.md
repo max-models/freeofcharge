@@ -69,8 +69,8 @@ accelerator and the neutralizer (picnic, globalplasma) into the plasma.
 Arrays live on the cunumpy backend (NumPy or CuPy); with MPI (maybempi)
 every rank traces its own markers and the profiles are summed once.
 Results convert to xarray datasets in plasma-data’s output layout
-(flux-surface profiles over `rho`, distributions over `(rho, energy,
-pitch)`) for plasma-plots and code-to-code comparisons.
+(flux-surface profiles over `rho`, distributions over
+`(rho, energy, pitch)`) for plasma-plots and code-to-code comparisons.
 
 Not modelled: charge-exchange losses of fast ions, radial electric
 fields, anomalous transport.

@@ -93,7 +93,7 @@ packages.find.where = [ "src" ]
 override-dependencies = [
   "cunumpy>=0.7",
   "scope-profiler>=0.7.5",
-  # the branch source of plasma-data until plasma-data#27 merges
+  # the branch source of plasma-data until it merges
   "plasma-data",
 ]
 # and pins much of its environment (ruff, pytest, trame, vtk): resolved on its own
