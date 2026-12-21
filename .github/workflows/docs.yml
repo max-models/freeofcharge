@@ -54,6 +54,7 @@ jobs:
         getting-started/quickstart/index.html
         getting-started/live-demo/index.html
         examples/index.html
+        examples/setup/index.html
         examples/equilibrium-and-flux-surfaces/index.html
         examples/injector-design-scan/index.html
         examples/stellarator-injection/index.html
