@@ -4,6 +4,7 @@ description: Deposit a neutral beam in a tokamak plasma, slow down its fast ions
 ---
 
 First, ensure that `freeofcharge` is [installed](/freeofcharge/getting-started/installation/).
+The executed form of this quickstart is the [Minimal setup](/freeofcharge/examples/setup/) notebook.
 
 A 16.5 MW beam of 1 MeV deuterium atoms, tangent to $R = 5.3$ m, in an ITER-sized
 equilibrium with a deuterium plasma of $10^{20}\,\mathrm{m^{-3}}$ and 20 keV in the centre and 2 % helium:
