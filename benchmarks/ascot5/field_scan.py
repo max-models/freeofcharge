@@ -2,8 +2,9 @@
 
 In the Solov'ev case the field changes only the orbit widths, as 1/B, so
 freeofcharge's current is the same at every field and ASCOT5's should approach
-it as B grows. Each field is run in independent batches of markers, which give
-the standard error. Every finished batch is a file in ``--work``: the same
+it as B grows. The scan runs in independent batches, which give the standard
+error; a batch slows the same births down at every field (they do not depend on
+it), so that their noise cancels in the trend. Every finished batch is a file in ``--work``: the same
 command goes on after an interruption, and refuses batches of other settings.
 Writes ``field_scan.json`` next to this script (or ``--out``) for
 ``freeofcharge.ascot5.orbit_width_limit``.
@@ -15,13 +16,10 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import subprocess
 from pathlib import Path
 
 from run_ascot5 import (
-    Ascot,
-    bbnbi_run,
     moments,
     run,
     slowing_down,
@@ -42,11 +40,11 @@ def commit(folder: Path) -> str:
     ).stdout.strip()
 
 
-def births(args: argparse.Namespace, field: float) -> tuple[Path, ascot5.BenchmarkCase]:
-    """Return the file with BBNBI5's births at ``field`` and the case, run if missing."""
-    case = ascot5.benchmark_case(markers=args.beamlets, toroidal_field=field)
-    path = args.work / f"births_{field:g}T_{args.beamlets}_{args.bbnbi_markers}.h5"
+def births(args: argparse.Namespace) -> Path:
+    """Return the file with BBNBI5's births, run if missing."""
+    path = args.work / f"births_{args.beamlets}_{args.bbnbi_markers}.h5"
     if not path.exists():
+        case = ascot5.benchmark_case(markers=args.beamlets)
         partial = path.with_suffix(".partial.h5")
         write_inputs(partial, case, case.parameters["ne0"])
         run(
@@ -57,10 +55,8 @@ def births(args: argparse.Namespace, field: float) -> tuple[Path, ascot5.Benchma
                 "--d=BIRTHS",
             ]
         )
-        if bbnbi_run(Ascot(str(partial))) is None:
-            raise RuntimeError(f"BBNBI5 left no run in {partial}")
         partial.rename(path)
-    return path, case
+    return path
 
 
 def batch(args: argparse.Namespace, field: float, seed: int, settings: dict) -> dict:
@@ -71,10 +67,10 @@ def batch(args: argparse.Namespace, field: float, seed: int, settings: dict) -> 
         if stored["settings"] != settings:
             raise SystemExit(f"{out} has other settings; use another --work")
         return stored["batch"]
-    source, case = births(args, field)
+    case = ascot5.benchmark_case(markers=args.beamlets, toroidal_field=field)
     path = args.work / f"batch_{field:g}T_{seed}.h5"
-    shutil.copyfile(source, path)
-    a5 = slowing_down(path, args.markers, seed)
+    write_inputs(path, case, case.parameters["ne0"])
+    a5 = slowing_down(path, args.markers, seed, births(args))
     result = {"toroidal_field": field, "seed": seed, "markers": args.markers}
     for name, orbits in (("orbits", True), ("local", False)):
         options = slowing_down_options(case, args.cpu_time, orbits)
@@ -111,8 +107,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--work", type=Path, default=HERE / "work" / "field_scan")
     parser.add_argument("--out", type=Path, default=HERE / "field_scan.json")
     parser.add_argument("--fields", type=float, nargs="+", default=[2.5, 5.0, 10.0])
-    parser.add_argument("--batches", type=int, default=4)
-    parser.add_argument("--markers", type=int, default=256, help="per batch")
+    parser.add_argument("--batches", type=int, default=8)
+    parser.add_argument("--markers", type=int, default=128, help="per batch")
     parser.add_argument("--beamlets", type=int, default=2000)
     parser.add_argument("--bbnbi-markers", type=int, default=50000)
     parser.add_argument("--cpu-time", type=float, default=600.0)

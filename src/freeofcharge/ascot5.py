@@ -537,9 +537,10 @@ def orbit_width_limit(
     r"""Return ASCOT5's fast-ion current per field and its limit for zero orbit width.
 
     The orbit widths go as $1/B$ and nothing else in the case changes with
-    the field, so the current is fitted by a line in $1/B$, weighted with the
-    standard errors of the batches; its value at $1/B = 0$ is what
-    freeofcharge, which leaves the orbit width out, should give.
+    the field. A batch (one ``"seed"``) follows the same births at every
+    field, so a line in $1/B$ is fitted to each batch; its value at
+    $1/B = 0$ is what freeofcharge, which leaves the orbit width out, should
+    give. The errors are the standard errors over the batches.
 
     Args:
         batches: The ``"batches"`` of ``benchmarks/ascot5/field_scan.json``.
@@ -551,18 +552,24 @@ def orbit_width_limit(
 
     Returns:
         ``toroidal_field`` [T], ``current`` and ``current_error`` [A] per
-        field; ``limit``, ``limit_error`` [A], ``slope`` [A T] and
-        ``chi_squared`` of the fit, with ``degrees_of_freedom``.
+        field; ``limit`` and ``limit_error`` [A], ``slope`` and
+        ``slope_error`` [A T] of the line.
     """
     fields = sorted({float(batch["toroidal_field"]) for batch in batches})
+    seeds = sorted({batch["seed"] for batch in batches})
     if len(fields) < 2:
         raise ValueError("the limit needs at least two fields")
-    current, error = [], []
+    if len(seeds) < 2:
+        raise ValueError("one batch only: no standard error")
+    runs = {(b["seed"], float(b["toroidal_field"])): b[run] for b in batches}
+    if len(runs) != len(batches):
+        raise ValueError("two batches have the same seed and field")
+    for seed in seeds:
+        for value in fields:
+            if (seed, value) not in runs:
+                raise ValueError(f"batch {seed} has no run at {value:g} T")
     for value in fields:
-        runs = [batch[run] for batch in batches if batch["toroidal_field"] == value]
-        if len(runs) < 2:
-            raise ValueError(f"{value:g} T has one batch only: no standard error")
-        ends = [item for one in runs for item in one["end_conditions"].items()]
+        ends = [end for s in seeds for end in runs[s, value]["end_conditions"].items()]
         cut_off = sum(count for name, count in ends if "CPUMAX" in name)
         fraction = cut_off / sum(count for _, count in ends)
         if fraction > max_cut_off:
@@ -570,22 +577,20 @@ def orbit_width_limit(
                 f"{fraction:.1%} of the markers at {value:g} T stopped at the "
                 f"CPU-time limit (at most {max_cut_off:.1%}): raise --cpu-time"
             )
-        values = np.array([one["fast_ion_current"] for one in runs])
-        current.append(values.mean())
-        error.append(values.std(ddof=1) / np.sqrt(len(values)))
-    current, error = np.array(current), np.array(error)
-    if not np.all(error > 0.0):
-        raise ValueError("batches of one field are identical: no standard error")
-    design = np.stack([np.ones(len(fields)), 1.0 / np.array(fields)], axis=1)
-    covariance = np.linalg.inv(design.T @ (design / error[:, None] ** 2))
-    fit = covariance @ design.T @ (current / error**2)
+    current = np.array(
+        [[runs[s, value]["fast_ion_current"] for value in fields] for s in seeds]
+    )
+    slope, limit = np.polyfit(1.0 / np.array(fields), current.T, 1)
+
+    def error(values):
+        return np.std(values, axis=0, ddof=1) / np.sqrt(len(seeds))
+
     return {
         "toroidal_field": fields,
-        "current": current.tolist(),
-        "current_error": error.tolist(),
-        "limit": float(fit[0]),
-        "limit_error": float(np.sqrt(covariance[0, 0])),
-        "slope": float(fit[1]),
-        "chi_squared": float(np.sum(((current - design @ fit) / error) ** 2)),
-        "degrees_of_freedom": len(fields) - 2,
+        "current": current.mean(axis=0).tolist(),
+        "current_error": error(current).tolist(),
+        "limit": float(limit.mean()),
+        "limit_error": float(error(limit)),
+        "slope": float(slope.mean()),
+        "slope_error": float(error(slope)),
     }

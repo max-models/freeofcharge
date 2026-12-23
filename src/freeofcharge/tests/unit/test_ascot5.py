@@ -160,17 +160,17 @@ def test_the_field_changes_only_the_orbit_widths():
         assert strong[name] == pytest.approx(weak[name], rel=1e-12)
 
 
-def scan_batch(toroidal_field, current, ends=None):
+def scan_batch(seed, toroidal_field, current, ends=None):
     run = {"fast_ion_current": current, "end_conditions": ends or {"THERMAL": 100}}
-    return {"toroidal_field": toroidal_field, "orbits": run}
+    return {"seed": seed, "toroidal_field": toroidal_field, "orbits": run}
 
 
-def made_up_scan(limit=70.0, slope=-25.0, spread=1.0):
-    # the batches of a field are symmetric about a line in 1/B
+def made_up_scan(limits=(68.0, 72.0), slopes=(-20.0, -30.0)):
+    # every batch lies on its own line in 1/B
     return [
-        scan_batch(b, limit + slope / b + sign * spread)
+        scan_batch(seed, b, limit + slope / b)
         for b in (10.0, 2.5, 5.0)
-        for sign in (-1.0, 1.0)
+        for seed, (limit, slope) in enumerate(zip(limits, slopes, strict=True))
     ]
 
 
@@ -178,25 +178,17 @@ def test_orbit_width_limit_finds_the_line():
     scan = ascot5.orbit_width_limit(made_up_scan())
     assert scan["toroidal_field"] == [2.5, 5.0, 10.0]
     assert scan["current"] == pytest.approx([60.0, 65.0, 67.5])
-    # two values at +-1: standard deviation sqrt(2), error of the mean 1
-    assert scan["current_error"] == pytest.approx([1.0, 1.0, 1.0])
-    assert scan["limit"] == pytest.approx(70.0)
-    assert scan["slope"] == pytest.approx(-25.0)
-    # textbook error of the intercept, x = 1/B
-    x = np.array([0.4, 0.2, 0.1])
-    expected = np.sqrt(np.mean(x**2) / np.sum((x - x.mean()) ** 2))
-    assert scan["limit_error"] == pytest.approx(expected)
-    assert scan["chi_squared"] == pytest.approx(0.0, abs=1e-18)
-    assert scan["degrees_of_freedom"] == 1
+    # two values a and b: the error of their mean is |a - b| / 2
+    assert scan["current_error"] == pytest.approx([0.0, 1.0, 1.5], abs=1e-12)
+    assert (scan["limit"], scan["limit_error"]) == pytest.approx((70.0, 2.0))
+    assert (scan["slope"], scan["slope_error"]) == pytest.approx((-25.0, 5.0))
 
 
-def test_orbit_width_limit_weights_the_fields_by_their_errors():
-    # 10 T off the line, but with a hundred times the spread: it hardly counts
-    batches = [b for b in made_up_scan(spread=0.01) if b["toroidal_field"] < 10.0]
-    batches += [scan_batch(10.0, 80.0), scan_batch(10.0, 82.0)]
-    scan = ascot5.orbit_width_limit(batches)
-    assert scan["limit"] == pytest.approx(70.0, abs=0.05)
-    assert scan["chi_squared"] > 100.0
+def test_orbit_width_limit_does_not_blame_the_births_on_the_field():
+    # births that raise a batch at every field move the limit, not the slope
+    scan = ascot5.orbit_width_limit(made_up_scan((60.0, 80.0), (-25.0, -25.0)))
+    assert scan["slope_error"] == pytest.approx(0.0, abs=1e-10)
+    assert scan["limit_error"] == pytest.approx(10.0)
 
 
 def test_orbit_width_limit_refuses_what_it_cannot_judge():
@@ -204,11 +196,13 @@ def test_orbit_width_limit_refuses_what_it_cannot_judge():
     with pytest.raises(ValueError, match="two fields"):
         ascot5.orbit_width_limit([b for b in batches if b["toroidal_field"] == 5.0])
     with pytest.raises(ValueError, match="one batch only"):
+        ascot5.orbit_width_limit([b for b in batches if b["seed"] == 0])
+    with pytest.raises(ValueError, match="batch 0 has no run at 10 T"):
         ascot5.orbit_width_limit(batches[1:])
-    with pytest.raises(ValueError, match="identical"):
-        ascot5.orbit_width_limit(made_up_scan(spread=0.0))
+    with pytest.raises(ValueError, match="same seed and field"):
+        ascot5.orbit_width_limit([*batches, batches[0]])
     # a marker that ran out of CPU time carries less current than it should
-    cut = [scan_batch(5.0, 65.0, {"THERMAL": 97, "CPUMAX": 3}), scan_batch(5.0, 66.0)]
+    cut = [*batches[:-1], scan_batch(1, 5.0, 66.0, {"THERMAL": 97, "CPUMAX": 3})]
     with pytest.raises(ValueError, match="1.5% of the markers at 5 T"):
-        ascot5.orbit_width_limit([*batches, *cut][:4] + cut)
-    assert ascot5.orbit_width_limit(batches + cut, max_cut_off=0.02)
+        ascot5.orbit_width_limit(cut)
+    assert ascot5.orbit_width_limit(cut, max_cut_off=0.02)
