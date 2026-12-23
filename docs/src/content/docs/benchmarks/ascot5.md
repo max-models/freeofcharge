@@ -124,12 +124,12 @@ the heating and the density of a shell share (it is which births the 1000 marker
 
 ### What does not agree, and why
 
-- **The current with orbits (18% above ASCOT5, about two standard errors).** 1000 markers are few for
-  this current: 44% of them carry almost none, and the batches of the [field scan](#the-field-scan)
-  scatter so much that one run of 1000 has a standard error of about 5 kA. The 58.8 kA of the
-  table are thus 2.2 standard errors below freeofcharge. freeofcharge keeps every ion on its birth
+- **The current with orbits (18% above ASCOT5, about three standard errors).** 1000 markers are few for
+  this current: 44% of them carry almost none, and by the scatter of the batches of the
+  [field scan](#the-field-scan) one run of 1000 has a standard error of about 3.6 kA. The 58.8 kA of
+  the table are thus 3 standard errors below freeofcharge, and the scan's 56.8 kA confirm them. freeofcharge keeps every ion on its birth
   surface, while a 60 keV deuteron in 2.5 T has a Larmor radius of 2 cm and banana widths of
-  several cm; whether that lowers the current is not decided yet.
+  several cm; the scan points to that as the cause, without deciding it.
 - **The electron heating with orbits (9% below ASCOT5).** Following the orbits moves 5% of the
   heating from the ions to the electrons in ASCOT5 (1.227 against 1.171 MW to the electrons); a
   local model has no such shift.
@@ -203,33 +203,41 @@ $B$ ($q$ stays the same), so freeofcharge's results do not change (a test checks
 orbit widths go as $1/B$. If they lower the current, ASCOT5's rises with $B$ towards freeofcharge's.
 
 `benchmarks/ascot5/field_scan.py` slows the ions down in independent batches, whose scatter gives
-the standard error. A batch follows the same births at every field.
+the standard error. A batch follows the same births at every field, with a random seed of its own:
+ASCOT5 starts every run from the seed 0 and has no option for it, so that batches share their random
+numbers unless the threads happen to mix them. With one seed for all, 4 batches of 128 markers on
+one thread were correlated by 0.86 and the error from their scatter was half the true one (3.6
+against 7.3 kA without orbits); with a seed each, it was 4.9 against 3.4 kA. The script preloads
+a small library that replaces the seed (`benchmarks/ascot5/srand48.c`), which needs Linux, a C
+compiler and an ASCOT5 built with its default random numbers; it stops if ASCOT5 did not take the seed.
+
 `freeofcharge.ascot5.orbit_width_limit` fits a line in $1/B$ to each batch, whose value at $1/B = 0$
 is the current for zero orbit width. It refuses a scan in which more than 1% of the markers of a
 field stopped at the CPU-time limit: in a first try at 10 T that was half of them.
 
 The stored scan (`benchmarks/ascot5/field_scan.json`), 8 batches of 128 markers at each field, none
-stopped by the CPU-time limit and at most 5 per field by the limit of 2 s on their slowing down:
+stopped by the CPU-time limit and at most 11 per field by the limit of 2 s on their slowing down:
 
 | Fast-ion current [kA] | with orbits | without orbits |
 |---|---|---|
-| ASCOT5, 2.5 T | 64.1 ± 4.7 | 138.3 ± 2.2 |
-| ASCOT5, 5 T | 63.5 ± 4.3 | 136.3 ± 2.9 |
-| ASCOT5, 10 T | 67.5 ± 3.3 | 141.6 ± 3.6 |
-| ASCOT5, zero orbit width | 67.2 ± 3.0 | 140.6 ± 4.3 |
+| ASCOT5, 2.5 T | 56.8 ± 1.8 | 137.1 ± 3.7 |
+| ASCOT5, 5 T | 65.1 ± 4.1 | 136.7 ± 3.1 |
+| ASCOT5, 10 T | 66.0 ± 4.4 | 139.2 ± 2.7 |
+| ASCOT5, zero orbit width | 70.1 ± 5.1 | 139.0 ± 2.8 |
 | freeofcharge | 69.9 | 133.7 |
 
-**The scan does not decide it.** The limit agrees with freeofcharge, but the current changes by only
-3.4 ± 4.3 kA from 2.5 T to 10 T: compatible with no effect of the orbit width and with one of 10 kA.
-The current at 2.5 T is itself only 1.2 standard errors below freeofcharge. An error of 1 kA takes about
-16 times the markers.
+**The scan points to the orbit width, but does not decide it.** The limit agrees with freeofcharge,
+and with orbits the current rises by 9.2 ± 3.9 kA from 2.5 T to 10 T. For 8 batches that is just at the
+edge of the 95% interval (0 to 18 kA), and an earlier scan of the same size, with ASCOT5's fixed seed,
+gave 3.4 ± 4.3 kA. The error at 2.5 T comes from 8 values and may be too small by chance: the mean
+over the three fields is 3.6 kA. An error of 1 kA in the change takes 16 times the markers.
 
 ```bash
 python benchmarks/ascot5/field_scan.py --ascot5 $ASCOT5/build --batches 16 --markers 1024
 ```
 
-takes about two hours on 4 threads (0.14 s per marker and field) and prints the table. The same command goes on after an
-interruption.
+takes about two hours on 4 threads (0.14 s per marker and field) and prints the table. The same
+command goes on after an interruption; it refuses the births and batches of other settings or commits.
 
 ## References
 
