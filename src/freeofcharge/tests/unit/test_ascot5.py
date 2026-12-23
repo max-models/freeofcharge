@@ -206,3 +206,24 @@ def test_orbit_width_limit_refuses_what_it_cannot_judge():
     with pytest.raises(ValueError, match="1.5% of the markers at 5 T"):
         ascot5.orbit_width_limit(cut)
     assert ascot5.orbit_width_limit(cut, max_cut_off=0.02)
+
+
+def test_the_stored_field_scan_gives_the_numbers_of_the_docs():
+    batches = ascot5.load_results(RESULTS.with_name("field_scan.json"))["batches"]
+    page = ROOT / "docs/src/content/docs/benchmarks/ascot5.md"
+    rows = {
+        cells[1].strip(): cells[2:4]
+        for cells in (line.split("|") for line in page.read_text().splitlines())
+        if len(cells) == 5
+    }
+    for column, run in enumerate(("orbits", "local")):
+        scan = ascot5.orbit_width_limit(batches, run=run)
+        values = zip(
+            [*(f"{b:g} T" for b in scan["toroidal_field"]), "zero orbit width"],
+            [*scan["current"], scan["limit"]],
+            [*scan["current_error"], scan["limit_error"]],
+            strict=True,
+        )
+        for name, value, error in values:
+            quoted = rows[f"ASCOT5, {name}"][column].strip()
+            assert quoted == f"{value / 1e3:.1f} ± {error / 1e3:.1f}"

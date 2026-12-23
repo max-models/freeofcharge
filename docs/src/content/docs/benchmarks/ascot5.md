@@ -124,17 +124,12 @@ the heating and the density of a shell share (it is which births the 1000 marker
 
 ### What does not agree, and why
 
-- **The current with orbits (18% above ASCOT5).** freeofcharge keeps every ion on its birth
-  surface. A 60 keV deuteron in 2.5 T has a Larmor radius of 2 cm and banana widths of several
-  cm, not small next to the central shells: ASCOT5's current density is flat inside $\rho = 0.2$,
-  where freeofcharge's is 20% to 50% above it shell by shell, and near the axis the orbits are
-  potatoes, not bananas. That the orbit width is the cause is likely but not shown. The test is
-  a field scan in ASCOT5: in this Solov'ev case the field scales the orbit widths as $1/B$ and
-  changes nothing else, so freeofcharge's answer stays the same. A first try (300 markers each, at
-  2.5 T and 10 T) gave 44 and 52 kA, but about half of the markers reached the CPU-time limit
-  before thermalising (20 of 1000 in the stored run), so those currents are cut short and do not
-  settle the question. The ASCOT5 current with orbits is also noisy: 44% of the markers carry
-  almost none, and the profile varies by tens of percent per shell.
+- **The current with orbits (18% above ASCOT5, about two standard errors).** 1000 markers are few for
+  this current: 44% of them carry almost none, and the batches of the [field scan](#the-field-scan)
+  scatter so much that one run of 1000 has a standard error of about 5 kA. The 58.8 kA of the
+  table are thus 2.2 standard errors below freeofcharge. freeofcharge keeps every ion on its birth
+  surface, while a 60 keV deuteron in 2.5 T has a Larmor radius of 2 cm and banana widths of
+  several cm; whether that lowers the current is not decided yet.
 - **The electron heating with orbits (9% below ASCOT5).** Following the orbits moves 5% of the
   heating from the ions to the electrons in ASCOT5 (1.227 against 1.171 MW to the electrons); a
   local model has no such shift.
@@ -147,7 +142,7 @@ the heating and the density of a shell share (it is which births the 1000 marker
   collisionality in freeofcharge's $G$ ($\nu_{e*}$ times $\epsilon^{2.25} / Z_\mathrm{eff}$) the driven current of
   the local pitch is 0.98 of ASCOT5's without orbits instead of 0.87, and the one of the orbits
   1.19 instead of 1.04, the ratio of the fast-ion currents: the 4% agreement with orbits was the
-  18% of the orbit width against the 11% of the shielding. Compare the fast-ion currents.
+  18% of the fast-ion current against the 11% of the shielding. Compare the fast-ion currents.
 
 ## Reproducing the ASCOT5 side
 
@@ -162,17 +157,32 @@ make -j3 libascot.so CC=gcc-16 FLAGS="-I/opt/homebrew/include -L/opt/homebrew/li
 mkdir -p ../build && mv bbnbi5 ascot5_main libascot.so ../build/
 ```
 
-Homebrew's `h5cc` wraps Apple's clang, which has no OpenMP; GCC with the HDF5 flags works. On
-Linux, `make bbnbi5 ascot5_main libascot` with `h5cc` as in ASCOT5's documentation.
+Homebrew's `h5cc` wraps Apple's clang, which has no OpenMP; GCC with the HDF5 flags works.
 
-a5py and freeofcharge in one environment; a5py needs NumPy below 2.3 (`int()` of size-1 arrays)
-and unyt 3.0 (recursion in unit conversions with unyt 3.2):
+On Linux the same works with any HDF5 1.14, here one from conda-forge in the ASCOT5 folder (commit
+`24be846`, GCC of the system). `LFLAGS` puts HDF5 after the objects of `libascot.so`, without which
+Ubuntu's linker drops it and a5py fails with "undefined symbol: H5T_...":
 
 ```bash
-uv venv a5py-venv && . a5py-venv/bin/activate
-uv pip install -e ./ascot5 -e /path/to/freeofcharge "numpy<2.3" "unyt==3.0.3"
-OMP_NUM_THREADS=2 python benchmarks/ascot5/run_ascot5.py --ascot5 /path/to/ascot5/build \
-    --work /tmp/ascot5-benchmark --slowing-down-markers 1000
+git clone https://github.com/ascot4fusion/ascot5.git && cd ascot5 && git checkout 24be846
+micromamba create -p $PWD/hdf5 -c conda-forge "hdf5=1.14"
+H="-I$PWD/hdf5/include -L$PWD/hdf5/lib -Wl,-rpath,$PWD/hdf5/lib -O3 -march=native"
+cd src && make -j4 bbnbi5 ascot5_main CC=gcc FLAGS="$H"
+make -j4 libascot.so CC=gcc FLAGS="$H -shared" LFLAGS="-lhdf5 -lhdf5_hl"
+mkdir -p ../build && mv bbnbi5 ascot5_main libascot.so ../build/
+```
+
+a5py and freeofcharge go in one environment; a5py needs NumPy below 2.3 (`int()` of size-1 arrays),
+unyt 3.0 (recursion in unit conversions with unyt 3.2) and Matplotlib. The other packages come from
+freeofcharge's lock file, run in its checkout with `ASCOT5` the folder above:
+
+```bash
+uv venv --python 3.12 $ASCOT5/venv
+uv export --no-hashes --no-emit-project --no-dev | grep -v "^numpy" > requirements.txt
+uv pip install --python $ASCOT5/venv -e $ASCOT5 matplotlib "numpy==2.2.6" "unyt==3.0.3"
+UV_NO_SOURCES=true uv pip install --python $ASCOT5/venv --no-deps -r requirements.txt -e .
+OMP_NUM_THREADS=4 $ASCOT5/venv/bin/python benchmarks/ascot5/run_ascot5.py \
+    --ascot5 $ASCOT5/build --work /tmp/ascot5-benchmark --slowing-down-markers 1000
 ```
 
 On a laptop with 2 threads, BBNBI5 takes 1 to 3 minutes per density, the slowing down with orbits
@@ -186,21 +196,40 @@ python examples/ascot5_benchmark.py
 
 prints both tables and plots the profiles.
 
-The field scan for the orbit width: `--toroidal-field` scales the Solov'ev flux with $B$ ($q$ stays
-the same), so freeofcharge's results do not change (a test checks this) while the orbit widths
-go as $1/B$. One run per field, each with its own work folder and results file, for example
+## The field scan
+
+Does the orbit width lower the current? `toroidal_field` of the case scales the Solov'ev flux with
+$B$ ($q$ stays the same), so freeofcharge's results do not change (a test checks this), while the
+orbit widths go as $1/B$. If they lower the current, ASCOT5's rises with $B$ towards freeofcharge's.
+
+`benchmarks/ascot5/field_scan.py` slows the ions down in independent batches, whose scatter gives
+the standard error. A batch follows the same births at every field.
+`freeofcharge.ascot5.orbit_width_limit` fits a line in $1/B$ to each batch, whose value at $1/B = 0$
+is the current for zero orbit width. It refuses a scan in which more than 1% of the markers of a
+field stopped at the CPU-time limit: in a first try at 10 T that was half of them.
+
+The stored scan (`benchmarks/ascot5/field_scan.json`), 8 batches of 128 markers at each field, none
+stopped by the CPU-time limit and at most 5 per field by the limit of 2 s on their slowing down:
+
+| Fast-ion current [kA] | with orbits | without orbits |
+|---|---|---|
+| ASCOT5, 2.5 T | 64.1 ± 4.7 | 138.3 ± 2.2 |
+| ASCOT5, 5 T | 63.5 ± 4.3 | 136.3 ± 2.9 |
+| ASCOT5, 10 T | 67.5 ± 3.3 | 141.6 ± 3.6 |
+| ASCOT5, zero orbit width | 67.2 ± 3.0 | 140.6 ± 4.3 |
+| freeofcharge | 69.9 | 133.7 |
+
+**The scan does not decide it.** The limit agrees with freeofcharge, but the current changes by only
+3.4 ± 4.3 kA from 2.5 T to 10 T: compatible with no effect of the orbit width and with one of 10 kA.
+The current at 2.5 T is itself only 1.2 standard errors below freeofcharge. An error of 1 kA takes about
+16 times the markers.
 
 ```bash
-for b in 2.5 5 10; do
-  OMP_NUM_THREADS=8 python benchmarks/ascot5/run_ascot5.py --ascot5 /path/to/ascot5/build \
-      --work /tmp/ascot5-field-$b --out /tmp/ascot5-field-$b.json --toroidal-field $b \
-      --slowing-down-markers 1000 --cpu-time 600
-done
+python benchmarks/ascot5/field_scan.py --ascot5 $ASCOT5/build --batches 16 --markers 1024
 ```
 
-If the orbit width causes the 18%, ASCOT5's fast-ion current with orbits rises towards
-freeofcharge's 69.5 kA as $B$ grows. Give the markers enough CPU time (`--cpu-time`): at 10 T,
-120 s stopped about half of them before they thermalised.
+takes about two hours on 4 threads (0.14 s per marker and field) and prints the table. The same command goes on after an
+interruption.
 
 ## References
 

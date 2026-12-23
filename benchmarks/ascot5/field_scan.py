@@ -138,6 +138,21 @@ def main(argv: list[str] | None = None) -> None:
             )
     ascot5.save_results(args.out, {"settings": settings, "batches": results})
     print(f"written {args.out}")
+    if args.batches < 2 or len(args.fields) < 2:
+        return
+    ours = ascot5.run_freeofcharge(ascot5.benchmark_case())
+    for name, reference in (("orbits", ours), ("local", ours["local"])):
+        scan = ascot5.orbit_width_limit(results, run=name)
+        rows = zip(
+            scan["toroidal_field"], scan["current"], scan["current_error"], strict=True
+        )
+        for value, current, error in rows:
+            print(f"{name}, {value:g} T: {current / 1e3:.1f} +- {error / 1e3:.1f} kA")
+        print(
+            f"{name}, zero orbit width: {scan['limit'] / 1e3:.1f} +- "
+            f"{scan['limit_error'] / 1e3:.1f} kA, "
+            f"freeofcharge {reference['fast_ion_current'] / 1e3:.1f} kA"
+        )
 
 
 if __name__ == "__main__":
