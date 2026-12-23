@@ -1,4 +1,11 @@
+import ast
+import importlib
+import shutil
+import subprocess
+import sys
+from functools import partial
 from pathlib import Path
+from types import ModuleType, SimpleNamespace
 
 import numpy as np
 import pytest
@@ -206,6 +213,214 @@ def test_orbit_width_limit_refuses_what_it_cannot_judge():
     with pytest.raises(ValueError, match="1.5% of the markers at 5 T"):
         ascot5.orbit_width_limit(cut)
     assert ascot5.orbit_width_limit(cut, max_cut_off=0.02)
+
+
+@pytest.mark.parametrize(("cut_off", "accepted"), [(99, True), (101, False)])
+def test_orbit_width_limit_allows_one_percent_cut_off(cut_off, accepted):
+    # 10000 markers at 5 T in two batches, all the cut-off ones in the second
+    batches = [
+        scan_batch(seed, b, 66.0, {"THERMAL": 5000})
+        for b in (2.5, 5.0)
+        for seed in (0, 1)
+    ]
+    batches[-1]["orbits"]["end_conditions"] = {
+        "THERMAL": 5000 - cut_off,
+        "CPUMAX": cut_off,
+    }
+    if accepted:
+        assert ascot5.orbit_width_limit(batches)["limit"] == pytest.approx(66.0)
+    else:
+        with pytest.raises(ValueError, match="1.0% of the markers at 5 T"):
+            ascot5.orbit_width_limit(batches)
+
+
+SCRIPTS = ROOT / "benchmarks" / "ascot5"
+
+needs_preload = pytest.mark.skipif(
+    sys.platform != "linux" or shutil.which("cc") is None,
+    reason="the seed is set by a library compiled and preloaded on Linux",
+)
+
+
+@pytest.fixture
+def seeding(monkeypatch):
+    monkeypatch.syspath_prepend(SCRIPTS)
+    yield importlib.import_module("seeding")
+    sys.modules.pop("seeding", None)
+
+
+# what ascot5_main does with drand48: a run's name from the clock, then seed 0
+DRAWS = """
+import ctypes, sys
+c = ctypes.CDLL(None)
+c.drand48.restype = ctypes.c_double
+c.srand48.argtypes = [ctypes.c_long]
+draws = []
+for seed in map(int, sys.argv[2:]):
+    c.srand48(seed)
+    draws += [c.drand48() for _ in range(3)]
+open(sys.argv[1], "w").write(repr(draws))
+"""
+
+
+def draws(run, path, *seeds):
+    run([sys.executable, "-c", DRAWS, str(path), *map(str, seeds)])
+    return ast.literal_eval(path.read_text())
+
+
+@needs_preload
+def test_each_batch_has_its_own_random_numbers(seeding, tmp_path):
+    library = seeding.build_library(tmp_path)
+    plain = draws(
+        partial(subprocess.run, check=True), tmp_path / "plain", 12345, 0, 3_000_000_001
+    )
+
+    def seeded(seed, *calls):
+        run = partial(seeding.run_seeded, seed=seed, library=library)
+        return draws(run, tmp_path / "seeded", *calls)
+
+    first = seeded(seeding.random_seed(1), 12345, 0)
+    assert first == seeded(seeding.random_seed(1), 12345, 0)
+    assert first[3:] != seeded(seeding.random_seed(2), 12345, 0)[3:]
+    # only the seed 0 is replaced, and by the stream srand48 gives for the new one
+    assert first[:3] == plain[:3]
+    assert seeded(3_000_000_001, 0) == plain[6:]
+    assert seeded(0, 0) == plain[3:6]
+
+
+@needs_preload
+def test_a_program_that_ignores_the_seed_is_refused(seeding, tmp_path):
+    library = seeding.build_library(tmp_path)
+    draws(partial(seeding.run_seeded, seed=5, library=library), tmp_path / "x", 0)
+    # another generator, or a loader that does not preload: srand48(0) is never called
+    with pytest.raises(RuntimeError, match="did not take the random seed 5"):
+        draws(partial(seeding.run_seeded, seed=5, library=library), tmp_path / "x", 7)
+
+
+@pytest.fixture
+def field_scan(monkeypatch, seeding):
+    """The script with ASCOT5 replaced: it notes the runs and gives made-up currents."""
+    calls = SimpleNamespace(births=0, seeds=[], commit="abc", stop=False)
+
+    def write_inputs(path, case, ne0):
+        path.write_text("inputs")
+
+    def run(command):
+        calls.births += 1
+
+    def run_seeded(command, seed, library):
+        if calls.stop:
+            raise KeyboardInterrupt
+        calls.seeds.append(seed)
+        return 1.0
+
+    def moments(path, case):
+        names = ("fast_ions", "birth_power", "lost_power")
+        return dict.fromkeys(names, 1.0) | {
+            "fast_ion_current": 1.0,
+            "end_conditions": {"THERMAL": 1},
+        }
+
+    def slowing_down(path, markers, seed, births):
+        a5 = SimpleNamespace(create_input=lambda *args, **options: None)
+        return SimpleNamespace(data=a5)
+
+    fake = ModuleType("run_ascot5")
+    fake.__dict__.update(
+        write_inputs=write_inputs,
+        run=run,
+        moments=moments,
+        slowing_down=slowing_down,
+        slowing_down_options=lambda *args: {},
+    )
+    monkeypatch.setitem(sys.modules, "run_ascot5", fake)
+    script = importlib.import_module("field_scan")
+    monkeypatch.setattr(script, "build_library", lambda work: work / "none.so")
+    monkeypatch.setattr(script, "run_seeded", run_seeded)
+    monkeypatch.setattr(script, "commit", lambda folder: calls.commit)
+    monkeypatch.setattr(
+        script.ascot5,
+        "benchmark_case",
+        lambda **k: SimpleNamespace(parameters={"ne0": 1.0}),
+    )
+    ours = {"fast_ion_current": 1.0, "local": {"fast_ion_current": 1.0}}
+    monkeypatch.setattr(script.ascot5, "run_freeofcharge", lambda case: ours)
+    yield script, calls
+    sys.modules.pop("field_scan", None)
+
+
+def scan_arguments(folder, *more):
+    paths = ["--ascot5", str(folder), "--work", str(folder), "--out"]
+    return [*paths, str(folder / "scan.json"), "--batches", "2", *more]
+
+
+def test_field_scan_seeds_the_batches_and_goes_on(field_scan, tmp_path):
+    script, calls = field_scan
+    script.main(scan_arguments(tmp_path))
+    batches = ascot5.load_results(tmp_path / "scan.json")["batches"]
+    # one stream per batch, the same at every field and for both runs
+    seeds = {b["seed"]: b["random_seed"] for b in batches}
+    assert (
+        len(batches) == 6 and len(set(seeds.values())) == 2 and 0 not in seeds.values()
+    )
+    assert calls.seeds == [seeds[1]] * 6 + [seeds[2]] * 6
+    script.main(scan_arguments(tmp_path, "--batches", "3"))
+    assert calls.births == 1 and len(calls.seeds) == 18
+    with pytest.raises(SystemExit, match="batch_2.5T_1.json has other settings"):
+        script.main(scan_arguments(tmp_path, "--markers", "32"))
+
+
+def test_field_scan_tells_two_uncommitted_states_apart(
+    field_scan, monkeypatch, tmp_path
+):
+    monkeypatch.undo()  # the real `commit`
+    commit = field_scan[0].commit
+    stored = tmp_path / "benchmarks" / "ascot5" / "field_scan.json"
+    stored.parent.mkdir(parents=True)
+    code = tmp_path / "code.py"
+
+    def git(*command):
+        subprocess.run(["git", "-C", str(tmp_path), *command], check=True)
+
+    stored.write_text("old")
+    code.write_text("old")
+    git("init", "-q")
+    git("add", ".")
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "first")
+    clean = commit(tmp_path)
+    stored.write_text("a new scan")
+    assert commit(tmp_path) == commit(stored.parent) == clean
+    states = []
+    for text in ("one", "two"):
+        code.write_text(text)
+        states.append(commit(tmp_path))
+    assert len({clean, *states}) == 3
+    assert all(state.startswith(f"{clean}-dirty-") for state in states)
+
+
+@pytest.mark.parametrize("change", ["commit", "no record", "new births"])
+def test_field_scan_refuses_other_births(field_scan, tmp_path, change):
+    script, calls = field_scan
+    calls.stop = change != "new births"
+    if calls.stop:
+        # stopped after the births: there is no batch whose settings could differ
+        with pytest.raises(KeyboardInterrupt):
+            script.main(scan_arguments(tmp_path))
+        calls.stop = False
+    else:
+        script.main(scan_arguments(tmp_path))
+    (born,) = tmp_path.glob("births*.h5")
+    if change == "commit":
+        calls.commit = "def"
+    elif change == "no record":
+        script.births_record(born).unlink()
+    else:
+        # made again from other random numbers: the batches would not share them
+        born.unlink()
+    refused = "batch_2.5T_1.json" if change == "new births" else born.name
+    with pytest.raises(SystemExit, match=f"{refused} has other settings"):
+        script.main(scan_arguments(tmp_path))
+    assert not (tmp_path / "scan.json").exists() or change == "new births"
 
 
 def test_the_stored_field_scan_gives_the_numbers_of_the_docs():
