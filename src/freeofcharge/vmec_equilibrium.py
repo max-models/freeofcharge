@@ -64,7 +64,7 @@ def _require_vmecpp():
         import vmecpp  # pyright: ignore[reportMissingImports]
     except ImportError as error:  # pragma: no cover - depends on the extra
         raise ImportError(
-            "VMEC++ runs need the optional extra: pip install freeofcharge[vmec]"
+            "VMEC++ runs need the optional extra: uv pip install 'freeofcharge[vmec]'"
         ) from error
     return vmecpp
 
@@ -75,7 +75,7 @@ def _read_wout(path: str | Path) -> dict:
         import netCDF4  # pyright: ignore[reportMissingImports]
     except ImportError as error:  # pragma: no cover - depends on the extra
         raise ImportError(
-            "wout files need the optional extra: pip install freeofcharge[vmec]"
+            "wout files need the optional extra: uv pip install 'freeofcharge[vmec]'"
         ) from error
     with netCDF4.Dataset(str(path), "r") as data:
         data.set_auto_mask(False)

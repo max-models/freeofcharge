@@ -209,7 +209,7 @@ class CoilSet:
             import plasma_plots
         except ImportError as error:  # pragma: no cover - depends on the extra
             raise ImportError(
-                "reading coilsets needs plasma-plots: pip install freeofcharge[coils]"
+                "reading coilsets needs plasma-plots: uv pip install 'freeofcharge[coils]'"
             ) from error
         return cls.from_dataset(plasma_plots.from_coilset(coilset, n_points=n_points))
 

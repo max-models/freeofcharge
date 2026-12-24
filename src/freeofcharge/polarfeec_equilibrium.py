@@ -3,7 +3,7 @@ r"""3D equilibria through PolarFEEC.jl (the Python package ``polarfeec``).
 PolarFEEC.jl reads GVEC and DESC equilibria in Julia and inverts their maps
 robustly, across the magnetic axis included; ``polarfeec`` is its Python
 wrapper (``python/`` of PolarFEEC.jl, installed from a checkout:
-``pip install -e <PolarFEEC.jl>/python``). Its logical coordinates are
+``uv pip install -e <PolarFEEC.jl>/python``). Its logical coordinates are
 $(\rho, y, z)$ in $[0, 1]^3$: the flux label $\rho$, the poloidal angle
 $\theta = 2\pi y$ and the toroidal angle $\zeta = 2\pi z$ over the whole
 torus. The flux surfaces need poloidal sections at fixed $\zeta$ in a
@@ -44,7 +44,7 @@ def _require_polarfeec():
         import polarfeec  # pyright: ignore[reportMissingImports]
     except ImportError as error:  # pragma: no cover - depends on the install
         raise ImportError(
-            "PolarFEEC equilibria need the polarfeec package: pip install -e "
+            "PolarFEEC equilibria need the polarfeec package: uv pip install -e "
             "<a checkout of PolarFEEC.jl>/python"
         ) from error
     return polarfeec

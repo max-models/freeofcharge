@@ -3,7 +3,7 @@ r"""The stages of a negative-ion neutral-beam injector, from the source to the d
 Each stage is a small function on plain numbers, so an injector design can be scanned
 end to end (see ``examples/injector_chain.py``); the plasma side is freeofcharge's own
 `freeofcharge.deposit` and `freeofcharge.slow_down`. The stages use the
-other max-models codes, imported only when called (``pip install 'freeofcharge[chain]'``):
+other max-models codes, imported only when called (``uv pip install 'freeofcharge[chain]'``):
 
 1. `deuterium_source`: the plasma of a deuterium RF source from a
    `globalplasma.GlobalModel`, and the negative-ion current density it supplies,
