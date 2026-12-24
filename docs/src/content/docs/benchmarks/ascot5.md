@@ -229,8 +229,8 @@ stopped by the CPU-time limit and at most 11 per field by the limit of 2 s on th
 **The scan points to the orbit width, but does not decide it.** The limit agrees with freeofcharge,
 and with orbits the current rises by 9.2 ± 3.9 kA from 2.5 T to 10 T. For 8 batches that is just at the
 edge of the 95% interval (0 to 18 kA), and an earlier scan of the same size, with ASCOT5's fixed seed,
-gave 3.4 ± 4.3 kA. The error at 2.5 T comes from 8 values and may be too small by chance: the mean
-over the three fields is 3.6 kA. An error of 1 kA in the change takes 16 times the markers.
+gave 3.4 ± 4.3 kA. The error at 2.5 T comes from 8 values and may be too small by chance: the
+root mean square over the three fields is 3.6 kA. An error of 1 kA in the change takes 16 times the markers.
 
 ```bash
 python benchmarks/ascot5/field_scan.py --ascot5 $ASCOT5/build --batches 16 --markers 1024
