@@ -171,13 +171,16 @@ def slowing_down_options(
     return opt
 
 
-def slowing_down(path: Path, markers: int, seed: int) -> Ascot:
+def slowing_down(
+    path: Path, markers: int, seed: int, births: Path | None = None
+) -> Ascot:
     """Add ``markers`` of the ions BBNBI5 left in ``path`` as the next run's markers.
 
-    A random subset, weighted up to the whole birth rate, starting at t = 0.
+    A random subset, weighted up to the whole birth rate, starting at t = 0;
+    from the BBNBI5 run of another file with ``births``.
     """
     a5 = Ascot(str(path))
-    bbnbi = bbnbi_run(a5)
+    bbnbi = bbnbi_run(a5 if births is None else Ascot(str(births)))
     names = ["r", "phi", "z", "weight", "vr", "vphi", "vz", "mass", "charge"]
     names += ["anum", "znum", "ids", "endcond"]
     state = dict(zip(names, bbnbi.getstate(*names, mode="prt"), strict=True))
@@ -231,7 +234,7 @@ def moments(path: Path, case: ascot5.BenchmarkCase) -> dict:
     energy_ini = run_group.getstate("ekin", state="ini").to("J").v
     thermal = has(endcond, "EMIN") | has(endcond, "THERMAL")
     lost = has(endcond, "WALL")
-    summary = {name: int(np.sum(names == name)) for name in np.unique(names)}
+    summary = {str(name): int(np.sum(names == name)) for name in np.unique(names)}
     return {
         "volume": volume.tolist(),
         "area": area.tolist(),

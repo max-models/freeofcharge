@@ -43,6 +43,7 @@ __all__ = [
     "format_comparison",
     "injector",
     "load_results",
+    "orbit_width_limit",
     "plasma_1d",
     "run_freeofcharge",
     "save_results",
@@ -523,3 +524,73 @@ def format_comparison(comparison: dict, reference: str = "ASCOT5") -> str:
             f"{row['reference']:>14.4f}  +- {row['reference_error']:.4f}"
         )
     return "\n".join(lines)
+
+
+# ----------------------------------------------------------------------
+# The field scan
+# ----------------------------------------------------------------------
+
+
+def orbit_width_limit(
+    batches: list[dict], *, run: str = "orbits", max_cut_off: float = 0.01
+) -> dict:
+    r"""Return ASCOT5's fast-ion current per field and its limit for zero orbit width.
+
+    The orbit widths go as $1/B$ and nothing else in the case changes with
+    the field. A batch (one ``"seed"``) follows the same births at every
+    field, so a line in $1/B$ is fitted to each batch; its value at
+    $1/B = 0$ is what freeofcharge, which leaves the orbit width out, should
+    give. The errors are the standard errors over the batches.
+
+    Args:
+        batches: The ``"batches"`` of ``benchmarks/ascot5/field_scan.json``.
+        run: ``"orbits"``, or ``"local"`` for the run without orbits, whose
+            current must not depend on the field.
+        max_cut_off: Largest fraction of a field's markers that may have
+            stopped at the CPU-time limit; their missing slowing down would
+            lower the current.
+
+    Returns:
+        ``toroidal_field`` [T], ``current`` and ``current_error`` [A] per
+        field; ``limit`` and ``limit_error`` [A], ``slope`` and
+        ``slope_error`` [A T] of the line.
+    """
+    fields = sorted({float(batch["toroidal_field"]) for batch in batches})
+    seeds = sorted({batch["seed"] for batch in batches})
+    if len(fields) < 2:
+        raise ValueError("the limit needs at least two fields")
+    if len(seeds) < 2:
+        raise ValueError("one batch only: no standard error")
+    runs = {(b["seed"], float(b["toroidal_field"])): b[run] for b in batches}
+    if len(runs) != len(batches):
+        raise ValueError("two batches have the same seed and field")
+    for seed in seeds:
+        for value in fields:
+            if (seed, value) not in runs:
+                raise ValueError(f"batch {seed} has no run at {value:g} T")
+    for value in fields:
+        ends = [end for s in seeds for end in runs[s, value]["end_conditions"].items()]
+        cut_off = sum(count for name, count in ends if "CPUMAX" in name)
+        fraction = cut_off / sum(count for _, count in ends)
+        if fraction > max_cut_off:
+            raise ValueError(
+                f"{fraction:.1%} of the markers at {value:g} T stopped at the "
+                f"CPU-time limit (at most {max_cut_off:.1%}): raise --cpu-time"
+            )
+    current = np.array(
+        [[runs[s, value]["fast_ion_current"] for value in fields] for s in seeds]
+    )
+    slope, limit = np.polyfit(1.0 / np.array(fields), current.T, 1)
+
+    def error(values):
+        return np.std(values, axis=0, ddof=1) / np.sqrt(len(seeds))
+
+    return {
+        "toroidal_field": fields,
+        "current": current.mean(axis=0).tolist(),
+        "current_error": error(current).tolist(),
+        "limit": float(limit.mean()),
+        "limit_error": float(error(limit)),
+        "slope": float(slope.mean()),
+        "slope_error": float(error(slope)),
+    }

@@ -1,0 +1,745 @@
+{
+ "settings": {
+  "ascot5": "24be846a",
+  "freeofcharge": "6169948",
+  "births": "4ede4428003644828cbefbdedb91a8ea",
+  "markers": 128,
+  "beamlets": 2000,
+  "bbnbi_markers": 50000,
+  "cpu_time": 600.0,
+  "omp_threads": 4
+ },
+ "batches": [
+  {
+   "toroidal_field": 2.5,
+   "seed": 1,
+   "random_seed": 1835504127,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 24.86079875499854,
+    "fast_ion_current": 55659.40381756505,
+    "fast_ions": 1.084555347069749e+19,
+    "birth_power": 2501362.876893054,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 16,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 109,
+     "TLIM": 1
+    }
+   },
+   "local": {
+    "wall_time": 0.5373348809989693,
+    "fast_ion_current": 127193.2026280037,
+    "fast_ions": 1.1243602471330914e+19,
+    "birth_power": 2501362.876893054,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 14,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 111,
+     "TLIM": 1
+    }
+   }
+  },
+  {
+   "toroidal_field": 5.0,
+   "seed": 1,
+   "random_seed": 1835504127,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 23.306061617000523,
+    "fast_ion_current": 55999.048545183825,
+    "fast_ions": 1.086574713673058e+19,
+    "birth_power": 2499539.37417927,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 13,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 112,
+     "TLIM": 1
+    }
+   },
+   "local": {
+    "wall_time": 0.5197838109997974,
+    "fast_ion_current": 132975.47086358367,
+    "fast_ions": 1.0722218233369623e+19,
+    "birth_power": 2499539.37417927,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 11,
+     "EMIN and THERMAL": 3,
+     "THERMAL": 113,
+     "TLIM": 1
+    }
+   }
+  },
+  {
+   "toroidal_field": 10.0,
+   "seed": 1,
+   "random_seed": 1835504127,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 13.04160999799933,
+    "fast_ion_current": 63419.15101475633,
+    "fast_ions": 1.1208416136614865e+19,
+    "birth_power": 2498715.560035125,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 13,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 113
+    }
+   },
+   "local": {
+    "wall_time": 0.26269049500115216,
+    "fast_ion_current": 140070.35521889562,
+    "fast_ions": 1.1367234056783503e+19,
+    "birth_power": 2498715.560035125,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 11,
+     "EMIN and THERMAL": 3,
+     "THERMAL": 114
+    }
+   }
+  },
+  {
+   "toroidal_field": 2.5,
+   "seed": 2,
+   "random_seed": 2834126987,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 11.280190692999895,
+    "fast_ion_current": 64615.12101220687,
+    "fast_ions": 1.104422493401106e+19,
+    "birth_power": 2501389.633550696,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 21,
+     "EMIN and THERMAL": 1,
+     "THERMAL": 106
+    }
+   },
+   "local": {
+    "wall_time": 0.27106347600056324,
+    "fast_ion_current": 134088.85094138893,
+    "fast_ions": 1.120046337131662e+19,
+    "birth_power": 2501389.633550696,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 18,
+     "EMIN and THERMAL": 1,
+     "THERMAL": 109
+    }
+   }
+  },
+  {
+   "toroidal_field": 5.0,
+   "seed": 2,
+   "random_seed": 2834126987,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 11.334594779000327,
+    "fast_ion_current": 67194.04600302347,
+    "fast_ions": 1.0912811695095079e+19,
+    "birth_power": 2499554.160315589,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 17,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 109
+    }
+   },
+   "local": {
+    "wall_time": 0.2579594859998906,
+    "fast_ion_current": 129720.19520152039,
+    "fast_ions": 1.1099528027659483e+19,
+    "birth_power": 2499554.160315589,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 16,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 110
+    }
+   }
+  },
+  {
+   "toroidal_field": 10.0,
+   "seed": 2,
+   "random_seed": 2834126987,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 11.087472538998554,
+    "fast_ion_current": 64797.84460172656,
+    "fast_ions": 1.1067119448315607e+19,
+    "birth_power": 2498723.2974422243,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 16,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 110
+    }
+   },
+   "local": {
+    "wall_time": 0.2882001290017797,
+    "fast_ion_current": 144020.91305052396,
+    "fast_ions": 1.1635985574684492e+19,
+    "birth_power": 2498723.2974422243,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 15,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 111
+    }
+   }
+  },
+  {
+   "toroidal_field": 2.5,
+   "seed": 3,
+   "random_seed": 1576890651,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 11.986961021997558,
+    "fast_ion_current": 51221.52346504772,
+    "fast_ions": 1.1009683578607116e+19,
+    "birth_power": 2500866.988407049,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 13,
+     "THERMAL": 115
+    }
+   },
+   "local": {
+    "wall_time": 0.26018630300313816,
+    "fast_ion_current": 144686.44296057228,
+    "fast_ions": 1.1345664506776467e+19,
+    "birth_power": 2500866.988407049,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 12,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 114
+    }
+   }
+  },
+  {
+   "toroidal_field": 5.0,
+   "seed": 3,
+   "random_seed": 1576890651,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 11.688582307000615,
+    "fast_ion_current": 71646.51265086918,
+    "fast_ions": 1.119235355078134e+19,
+    "birth_power": 2499304.879739489,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 12,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 114
+    }
+   },
+   "local": {
+    "wall_time": 0.28714182800104027,
+    "fast_ion_current": 142374.0269263731,
+    "fast_ions": 1.1775076183507069e+19,
+    "birth_power": 2499304.879739489,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 12,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 114
+    }
+   }
+  },
+  {
+   "toroidal_field": 10.0,
+   "seed": 3,
+   "random_seed": 1576890651,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 12.69017898400125,
+    "fast_ion_current": 77669.94218912491,
+    "fast_ions": 1.1334018854644257e+19,
+    "birth_power": 2498601.6558467727,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 14,
+     "EMIN and THERMAL": 1,
+     "THERMAL": 113
+    }
+   },
+   "local": {
+    "wall_time": 0.2683893529974739,
+    "fast_ion_current": 144164.36613987744,
+    "fast_ions": 1.1822387088252099e+19,
+    "birth_power": 2498601.6558467727,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 12,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 114
+    }
+   }
+  },
+  {
+   "toroidal_field": 2.5,
+   "seed": 4,
+   "random_seed": 1490961094,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 25.215411959998164,
+    "fast_ion_current": 54710.77726864463,
+    "fast_ions": 1.0499613729224036e+19,
+    "birth_power": 2501172.929053682,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 17,
+     "THERMAL": 110,
+     "TLIM": 1
+    }
+   },
+   "local": {
+    "wall_time": 0.966676563002693,
+    "fast_ion_current": 145898.42752644292,
+    "fast_ions": 1.148202466432763e+19,
+    "birth_power": 2501172.929053682,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 12,
+     "THERMAL": 113,
+     "TLIM": 3
+    }
+   }
+  },
+  {
+   "toroidal_field": 5.0,
+   "seed": 4,
+   "random_seed": 1490961094,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 17.09899851299997,
+    "fast_ion_current": 79165.5457186995,
+    "fast_ions": 1.1022436950429237e+19,
+    "birth_power": 2499450.150030002,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 15,
+     "THERMAL": 111,
+     "TLIM": 2
+    }
+   },
+   "local": {
+    "wall_time": 0.26861457700215396,
+    "fast_ion_current": 143051.88144398437,
+    "fast_ions": 1.1402740073689307e+19,
+    "birth_power": 2499450.150030002,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 14,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 112
+    }
+   }
+  },
+  {
+   "toroidal_field": 10.0,
+   "seed": 4,
+   "random_seed": 1490961094,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 12.629555822000839,
+    "fast_ion_current": 63511.627248189616,
+    "fast_ions": 1.1253438281570902e+19,
+    "birth_power": 2498672.3759463504,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 16,
+     "THERMAL": 112
+    }
+   },
+   "local": {
+    "wall_time": 0.27203250999809825,
+    "fast_ion_current": 148032.882567326,
+    "fast_ions": 1.1523417899588297e+19,
+    "birth_power": 2498672.3759463504,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 14,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 112
+    }
+   }
+  },
+  {
+   "toroidal_field": 2.5,
+   "seed": 5,
+   "random_seed": 16823399,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 23.87286352600131,
+    "fast_ion_current": 59254.07587049496,
+    "fast_ions": 1.0883085077738344e+19,
+    "birth_power": 2501104.1846726444,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 18,
+     "EMIN and THERMAL": 1,
+     "THERMAL": 108,
+     "TLIM": 1
+    }
+   },
+   "local": {
+    "wall_time": 0.6640390300017316,
+    "fast_ion_current": 148031.76779063852,
+    "fast_ions": 1.1353135183861117e+19,
+    "birth_power": 2501104.1846726444,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 14,
+     "EMIN and THERMAL": 1,
+     "THERMAL": 111,
+     "TLIM": 2
+    }
+   }
+  },
+  {
+   "toroidal_field": 5.0,
+   "seed": 5,
+   "random_seed": 16823399,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 25.257259311998496,
+    "fast_ion_current": 48743.4440760534,
+    "fast_ions": 1.1501618865155127e+19,
+    "birth_power": 2499419.0734127243,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 16,
+     "THERMAL": 111,
+     "TLIM": 1
+    }
+   },
+   "local": {
+    "wall_time": 0.5605806930034305,
+    "fast_ion_current": 143224.73962043523,
+    "fast_ions": 1.154236865246506e+19,
+    "birth_power": 2499419.0734127243,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 14,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 111,
+     "TLIM": 1
+    }
+   }
+  },
+  {
+   "toroidal_field": 10.0,
+   "seed": 5,
+   "random_seed": 16823399,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 12.671494094000082,
+    "fast_ion_current": 74943.47482735728,
+    "fast_ions": 1.1695619535576025e+19,
+    "birth_power": 2498657.6578873983,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 15,
+     "EMIN and THERMAL": 1,
+     "THERMAL": 112
+    }
+   },
+   "local": {
+    "wall_time": 0.2640848949995416,
+    "fast_ion_current": 126466.54815280528,
+    "fast_ions": 1.1234710741539461e+19,
+    "birth_power": 2498657.6578873983,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 14,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 112
+    }
+   }
+  },
+  {
+   "toroidal_field": 2.5,
+   "seed": 6,
+   "random_seed": 3060664978,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 21.425520647000667,
+    "fast_ion_current": 50845.53243825845,
+    "fast_ions": 1.0514355348856877e+19,
+    "birth_power": 2501762.828199129,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 27,
+     "EMIN and THERMAL": 1,
+     "THERMAL": 99,
+     "TLIM": 1
+    }
+   },
+   "local": {
+    "wall_time": 0.6528776880004443,
+    "fast_ion_current": 117621.04530058663,
+    "fast_ions": 1.0540820855403549e+19,
+    "birth_power": 2501762.828199129,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 18,
+     "EMIN and THERMAL": 4,
+     "THERMAL": 104,
+     "TLIM": 2
+    }
+   }
+  },
+  {
+   "toroidal_field": 5.0,
+   "seed": 6,
+   "random_seed": 3060664978,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 11.783376736999344,
+    "fast_ion_current": 51580.25934147016,
+    "fast_ions": 1.0621396721051658e+19,
+    "birth_power": 2499727.806435189,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 22,
+     "THERMAL": 106
+    }
+   },
+   "local": {
+    "wall_time": 0.2530946330007282,
+    "fast_ion_current": 126257.69439296571,
+    "fast_ions": 1.065749943297153e+19,
+    "birth_power": 2499727.806435189,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 19,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 107
+    }
+   }
+  },
+  {
+   "toroidal_field": 10.0,
+   "seed": 6,
+   "random_seed": 3060664978,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 11.301754560001427,
+    "fast_ion_current": 43911.761958006544,
+    "fast_ions": 1.078889995951517e+19,
+    "birth_power": 2498806.898877765,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 20,
+     "EMIN and THERMAL": 3,
+     "THERMAL": 105
+    }
+   },
+   "local": {
+    "wall_time": 0.24681892199805588,
+    "fast_ion_current": 128433.53133219235,
+    "fast_ions": 1.0676440035471925e+19,
+    "birth_power": 2498806.898877765,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 18,
+     "EMIN and THERMAL": 1,
+     "THERMAL": 109
+    }
+   }
+  },
+  {
+   "toroidal_field": 2.5,
+   "seed": 7,
+   "random_seed": 2083679832,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 27.58722833199863,
+    "fast_ion_current": 63140.669161666774,
+    "fast_ions": 1.1293463334304131e+19,
+    "birth_power": 2500694.921258782,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 14,
+     "EMIN and THERMAL": 1,
+     "THERMAL": 112,
+     "TLIM": 1
+    }
+   },
+   "local": {
+    "wall_time": 0.559532275001402,
+    "fast_ion_current": 139197.53546906085,
+    "fast_ions": 1.142210699200171e+19,
+    "birth_power": 2500694.921258782,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 12,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 113,
+     "TLIM": 1
+    }
+   }
+  },
+  {
+   "toroidal_field": 5.0,
+   "seed": 7,
+   "random_seed": 2083679832,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 19.634716076998302,
+    "fast_ion_current": 75805.66643285149,
+    "fast_ions": 1.1162719561404166e+19,
+    "birth_power": 2499222.486828576,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 14,
+     "THERMAL": 113,
+     "TLIM": 1
+    }
+   },
+   "local": {
+    "wall_time": 0.5545045379985822,
+    "fast_ion_current": 148811.15557085013,
+    "fast_ions": 1.1624698356045259e+19,
+    "birth_power": 2499222.486828576,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 11,
+     "EMIN and THERMAL": 1,
+     "THERMAL": 115,
+     "TLIM": 1
+    }
+   }
+  },
+  {
+   "toroidal_field": 10.0,
+   "seed": 7,
+   "random_seed": 2083679832,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 12.61395002900099,
+    "fast_ion_current": 82637.94775359117,
+    "fast_ions": 1.1390195506477021e+19,
+    "birth_power": 2498561.3643413372,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 11,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 115
+    }
+   },
+   "local": {
+    "wall_time": 0.277628719999484,
+    "fast_ion_current": 142204.9617236002,
+    "fast_ions": 1.1993644240120902e+19,
+    "birth_power": 2498561.3643413372,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 10,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 116
+    }
+   }
+  },
+  {
+   "toroidal_field": 2.5,
+   "seed": 8,
+   "random_seed": 765685289,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 22.26427234500079,
+    "fast_ion_current": 54791.63528020108,
+    "fast_ions": 1.0676522323289776e+19,
+    "birth_power": 2501157.1996938027,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 15,
+     "THERMAL": 112,
+     "TLIM": 1
+    }
+   },
+   "local": {
+    "wall_time": 0.6996911719979835,
+    "fast_ion_current": 140435.61699719532,
+    "fast_ions": 1.1484988574258014e+19,
+    "birth_power": 2501157.1996938027,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 10,
+     "THERMAL": 116,
+     "TLIM": 2
+    }
+   }
+  },
+  {
+   "toroidal_field": 5.0,
+   "seed": 8,
+   "random_seed": 765685289,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 21.2226792199981,
+    "fast_ion_current": 70303.89528020665,
+    "fast_ions": 1.1045730170866354e+19,
+    "birth_power": 2499439.085594138,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 11,
+     "EMIN and THERMAL": 3,
+     "THERMAL": 113,
+     "TLIM": 1
+    }
+   },
+   "local": {
+    "wall_time": 0.5513913830000092,
+    "fast_ion_current": 126996.98445676254,
+    "fast_ions": 1.1228833673561422e+19,
+    "birth_power": 2499439.085594138,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 10,
+     "EMIN and THERMAL": 1,
+     "THERMAL": 116,
+     "TLIM": 1
+    }
+   }
+  },
+  {
+   "toroidal_field": 10.0,
+   "seed": 8,
+   "random_seed": 765685289,
+   "markers": 128,
+   "orbits": {
+    "wall_time": 11.535114804999466,
+    "fast_ion_current": 56805.25458064752,
+    "fast_ions": 1.0691543910469138e+19,
+    "birth_power": 2498666.0441625863,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 10,
+     "EMIN and THERMAL": 2,
+     "THERMAL": 116
+    }
+   },
+   "local": {
+    "wall_time": 0.26623826299692155,
+    "fast_ion_current": 140424.81131754507,
+    "fast_ions": 1.1463987445333258e+19,
+    "birth_power": 2498666.0441625863,
+    "lost_power": 0.0,
+    "end_conditions": {
+     "EMIN": 10,
+     "EMIN and THERMAL": 1,
+     "THERMAL": 117
+    }
+   }
+  }
+ ]
+}

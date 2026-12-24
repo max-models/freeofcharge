@@ -21,6 +21,9 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `benchmarks/ascot5/field_scan.py` scans the toroidal field in ASCOT5, in batches with a random
+  seed each, and `ascot5.orbit_width_limit` gives the fast-ion current for zero orbit width with
+  its error.
 - Source to plasma in one process: `Beamline(optics=...)` makes every beamlet of the grid
   from the negative ions of a beamlet beamtracer traces through the extraction
   (`NegativeIonBeamlet`), accelerated to the beamline's energy; `Beamline(neutralizer=...)`
