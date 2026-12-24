@@ -41,7 +41,7 @@ def _require_struphy():
         import struphy  # pyright: ignore[reportMissingImports]
     except ImportError as error:  # pragma: no cover - depends on the extra
         raise ImportError(
-            "Struphy equilibria need the optional extra: pip install freeofcharge[struphy]"
+            "Struphy equilibria need the optional extra: uv pip install 'freeofcharge[struphy]'"
         ) from error
     return struphy
 

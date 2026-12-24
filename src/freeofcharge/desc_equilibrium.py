@@ -27,7 +27,7 @@ def _require_desc():
         import desc.io  # pyright: ignore[reportMissingImports]
     except ImportError as error:  # pragma: no cover - depends on the extra
         raise ImportError(
-            "DESC equilibria need the optional extra: pip install freeofcharge[desc]"
+            "DESC equilibria need the optional extra: uv pip install 'freeofcharge[desc]'"
         ) from error
     return desc
 

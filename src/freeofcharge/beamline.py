@@ -2,7 +2,7 @@ r"""The beamline of a negative-ion injector, traced by beamtracer, and its beam 
 
 The last stages of the injector chain (`freeofcharge.chain` has the source, the
 extraction optics and closed forms of the neutralizer and the duct), with the
-beamline as beamtracer traces it (``pip install 'freeofcharge[chain]'``):
+beamline as beamtracer traces it (``uv pip install 'freeofcharge[chain]'``):
 
 1. `Beamline.trace`: the beam leaves the grounded grid as beamlets, one per aperture
    and aimed at a focus (``beamtracer.beamline.ApertureGrid``): Gaussian ones, or

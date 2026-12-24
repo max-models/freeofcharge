@@ -42,7 +42,7 @@ def _require_gvec():
         import gvec
     except ImportError as error:  # pragma: no cover - depends on the extra
         raise ImportError(
-            "GVEC equilibria need the optional extra: pip install freeofcharge[gvec]"
+            "GVEC equilibria need the optional extra: uv pip install 'freeofcharge[gvec]'"
         ) from error
     return gvec
 

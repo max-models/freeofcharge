@@ -530,7 +530,7 @@ class ElectronCRStopping:
             from opencr.tables import effective_rate_table
         except ImportError as error:  # pragma: no cover - the cr extra is in CI
             raise ImportError(
-                "OpenCR is needed: pip install 'freeofcharge[cr]'"
+                "OpenCR is needed: uv pip install 'freeofcharge[cr]'"
             ) from error
         # cross sections to 1 MeV: the Maxwellian average at keV temperatures
         model = opencr.load_model(
