@@ -88,10 +88,11 @@ package-data.freeofcharge = [ "kernels/*/*_cuda.cu" ]
 packages.find.where = [ "src" ]
 
 [tool.uv]
-# struphy 3.6.1 caps cunumpy at 0.7.0 and scope-profiler at 0.7.3, below what the
-# max-models packages need; lifted until a struphy release relaxes them
+# struphy 3.6.3 caps cunumpy at 0.7.0, scope-profiler at 0.9.0 and maybempi at 0.1.2, below
+# what the max-models packages need; lifted until a struphy release relaxes them
 override-dependencies = [
   "cunumpy>=0.7",
+  "maybempi>=0.1.2",
   # mpiparticles devel still names a branch source for plasma-params
   "plasma-params",
   "scope-profiler>=0.7.5",
