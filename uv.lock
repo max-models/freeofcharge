@@ -27,6 +27,7 @@ conflicts = [[
 [manifest]
 overrides = [
     { name = "cunumpy", git = "https://github.com/max-models/cunumpy?branch=devel" },
+    { name = "maybempi", git = "https://github.com/max-models/maybempi?branch=devel" },
     { name = "plasma-params", git = "https://github.com/max-models/plasma-params?branch=devel" },
     { name = "scope-profiler", git = "https://github.com/max-models/scope-profiler?branch=devel" },
 ]
@@ -561,14 +562,13 @@ wheels = [
 [[package]]
 name = "beamtracer"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/beamtracer?branch=devel#5fa2c2df6949ee6d2c19d0dc2e64c17f1d1df2ae" }
+source = { git = "https://github.com/max-models/beamtracer?branch=devel#c6e3c6973541d88ae4e454d2b733a240b82d0d85" }
 dependencies = [
     { name = "astropy", version = "6.1.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "astropy", version = "8.0.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "cunumpy" },
     { name = "maybempi" },
     { name = "methodcard" },
-    { name = "mpifield" },
     { name = "mpiparticles" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -1420,7 +1420,7 @@ toml = [
 [[package]]
 name = "cunumpy"
 version = "0.8.0"
-source = { git = "https://github.com/max-models/cunumpy?branch=devel#14e70cb3f2b39823811f9db71fa6b530bf2070d4" }
+source = { git = "https://github.com/max-models/cunumpy?branch=devel#708a38189e352eec3ea12ae7adb4cda94c261da9" }
 dependencies = [
     { name = "array-api-compat" },
     { name = "maybempi" },
@@ -1789,14 +1789,14 @@ dependencies = [
     { name = "h5py" },
     { name = "matplotlib" },
     { name = "maybempi" },
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "packaging" },
     { name = "pyccel" },
     { name = "pyevtk" },
     { name = "pyyaml" },
-    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "sympy" },
     { name = "tblib" },
 ]
@@ -2049,14 +2049,14 @@ desc = [
     { name = "desc-opt" },
 ]
 dev = [
-    { name = "astropy", version = "6.1.7", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra == 'extra-12-freeofcharge-dev') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "astropy", version = "8.0.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra == 'extra-12-freeofcharge-dev') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "astropy", version = "6.1.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and extra == 'extra-12-freeofcharge-dev' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "astropy", version = "8.0.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and extra == 'extra-12-freeofcharge-dev' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "beamtracer" },
     { name = "globalplasma" },
     { name = "griffe" },
     { name = "gvec" },
-    { name = "ipykernel", version = "7.3.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra == 'extra-12-freeofcharge-dev') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "ipykernel", version = "7.4.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra == 'extra-12-freeofcharge-dev') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "ipykernel", version = "7.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and extra == 'extra-12-freeofcharge-dev' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "ipykernel", version = "7.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and extra == 'extra-12-freeofcharge-dev' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "jupyterlab" },
     { name = "kaleido" },
     { name = "matplotlib" },
@@ -2080,8 +2080,8 @@ docs = [
     { name = "globalplasma" },
     { name = "griffe" },
     { name = "gvec" },
-    { name = "ipykernel", version = "7.3.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "ipykernel", version = "7.4.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "ipykernel", version = "7.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "ipykernel", version = "7.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "kaleido" },
     { name = "matplotlib" },
     { name = "nbclient" },
@@ -2287,11 +2287,12 @@ wheels = [
 [[package]]
 name = "globalplasma"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/globalplasma?branch=devel#c7b8a97b5e1c50a7072de58dc9ee2bf26139fc0d" }
+source = { git = "https://github.com/max-models/globalplasma?branch=devel#de264e9c1777ce24e0c51d5b7facdd6c61553a6b" }
 dependencies = [
     { name = "methodcard" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "plasma-params" },
     { name = "plasmacoll", extra = ["xarray"] },
     { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -2374,8 +2375,8 @@ name = "h5netcdf"
 version = "1.8.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "packaging" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ef/03/92d6cc02c0055158167255980461155d6e17f1c4143c03f8bcc18d3e3f3a/h5netcdf-1.8.1.tar.gz", hash = "sha256:9b396a4cc346050fc1a4df8523bc1853681ec3544e0449027ae397cb953c7a16", size = 78679, upload-time = "2026-01-23T07:35:31.233Z" }
@@ -2775,8 +2776,8 @@ resolution-markers = [
 ]
 dependencies = [
     { name = "comm", marker = "extra == 'extra-12-freeofcharge-struphy'" },
-    { name = "ipython", version = "8.39.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "ipython", version = "9.17.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "ipython", version = "8.39.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "ipython", version = "9.17.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "jupyterlab-widgets", marker = "extra == 'extra-12-freeofcharge-struphy'" },
     { name = "traitlets", marker = "extra == 'extra-12-freeofcharge-struphy'" },
     { name = "widgetsnbextension", marker = "extra == 'extra-12-freeofcharge-struphy'" },
@@ -2807,8 +2808,8 @@ resolution-markers = [
 ]
 dependencies = [
     { name = "comm", marker = "extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs' or extra != 'extra-12-freeofcharge-struphy'" },
-    { name = "ipython", version = "8.39.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "ipython", version = "9.17.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "ipython", version = "8.39.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "ipython", version = "9.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "jupyterlab-widgets", marker = "extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs' or extra != 'extra-12-freeofcharge-struphy'" },
     { name = "traitlets", marker = "extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs' or extra != 'extra-12-freeofcharge-struphy'" },
     { name = "widgetsnbextension", marker = "extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs' or extra != 'extra-12-freeofcharge-struphy'" },
@@ -3138,8 +3139,8 @@ dependencies = [
     { name = "attrs" },
     { name = "jsonschema-specifications" },
     { name = "referencing" },
-    { name = "rpds-py", version = "0.30.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "rpds-py", version = "2026.9.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "rpds-py", version = "0.30.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "rpds-py", version = "2026.9.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/b3/fc/e067678238fa451312d4c62bf6e6cf5ec56375422aee02f9cb5f909b3047/jsonschema-4.26.0.tar.gz", hash = "sha256:0c26707e2efad8aa1bfc5b7ce170f3fccc2e4918ff85989ba9ffa9facb2be326", size = 366583, upload-time = "2026-01-07T13:41:07.246Z" }
 wheels = [
@@ -3296,8 +3297,8 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "async-lru" },
     { name = "httpx" },
-    { name = "ipykernel", version = "7.3.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "ipykernel", version = "7.4.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "ipykernel", version = "7.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "ipykernel", version = "7.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "jinja2" },
     { name = "jupyter-builder" },
     { name = "jupyter-core" },
@@ -3880,9 +3881,9 @@ version = "0.3.0"
 source = { git = "https://github.com/max-models/maxplotlib?branch=devel#e16f8c782d9bf4e8ce672f7832df32b2f415be3d" }
 dependencies = [
     { name = "matplotlib" },
-    { name = "pint", version = "0.24.4", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "pint", version = "0.25.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version == '3.11.*' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "pint", version = "0.26.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "pint", version = "0.24.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "pint", version = "0.25.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "pint", version = "0.26.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "plotext" },
     { name = "plotly" },
     { name = "tikzfigure", extra = ["vis"], marker = "extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs' or extra != 'extra-12-freeofcharge-struphy'" },
@@ -3890,8 +3891,8 @@ dependencies = [
 
 [[package]]
 name = "maybempi"
-version = "0.1.2"
-source = { git = "https://github.com/max-models/maybempi?branch=devel#0aee775e9c13d1d05bc874dcff9c1b7e19cf5688" }
+version = "0.2.0"
+source = { git = "https://github.com/max-models/maybempi?branch=devel#e9307150e88c8a38cddf3bcf2105eabbef94defc" }
 
 [[package]]
 name = "mdurl"
@@ -3914,7 +3915,7 @@ wheels = [
 [[package]]
 name = "methodcard"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/methodcard?branch=devel#fd6d7e045760be2d6be92c6a2a88e919cfb315d5" }
+source = { git = "https://github.com/max-models/methodcard?branch=devel#842dcc700f4a8191d1cbe79598bf2ed3078b74a0" }
 dependencies = [
     { name = "griffe" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -4070,8 +4071,8 @@ wheels = [
 
 [[package]]
 name = "mpiarray"
-version = "0.2.1"
-source = { git = "https://github.com/max-models/mpiarray?branch=devel#8d19c82b17cd6130f6996daf99a1b86c958e0764" }
+version = "0.3.0"
+source = { git = "https://github.com/max-models/mpiarray?branch=devel#c1306d36ee1e297df60cbf3ca8ad7bb8f348a9b2" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
@@ -4079,31 +4080,12 @@ dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "scope-profiler" },
-]
-
-[[package]]
-name = "mpifield"
-version = "0.1.0"
-source = { git = "https://github.com/max-models/mpifield?branch=devel#9d2c9ecf91521dd03218106df93e1af2a5bc93fb" }
-dependencies = [
-    { name = "cunumpy" },
-    { name = "maybempi" },
-    { name = "methodcard" },
-    { name = "mpiarray" },
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "pyccel", marker = "sys_platform != 'emscripten'" },
-    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "scope-profiler" },
-    { name = "xarray", version = "2025.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "xarray", version = "2026.9.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
 
 [[package]]
 name = "mpiparticles"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/mpiparticles?branch=devel#376518b02b9a5c726d58beb8345a369c0fd1ad3b" }
+source = { git = "https://github.com/max-models/mpiparticles?branch=devel#350444c762bb1e46ab8b714d9eebbe8d7c383432" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
@@ -4111,6 +4093,7 @@ dependencies = [
     { name = "mpiarray" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "plasma-params" },
     { name = "pyccel", marker = "sys_platform != 'emscripten'" },
     { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -5018,11 +5001,12 @@ wheels = [
 [[package]]
 name = "opencr"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/opencr?branch=devel#bb28bca1028174abf34f678664e900ce9866a324" }
+source = { git = "https://github.com/max-models/opencr?branch=devel#29589bc970b154b50ef074e495d6483d650ef452" }
 dependencies = [
     { name = "methodcard" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "plasma-params" },
     { name = "plasmacoll" },
     { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -5338,19 +5322,22 @@ wheels = [
 
 [[package]]
 name = "patchwork-amr"
-version = "0.2.0"
-source = { git = "https://github.com/max-models/patchwork?branch=devel#68b3380b424f36d27ec7b6b512f7984786e54119" }
+version = "0.3.0"
+source = { git = "https://github.com/max-models/patchwork?branch=devel#510e859bfb9c4ea08b83ac58a04460b15a60c9ff" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
     { name = "methodcard" },
     { name = "mpiarray" },
-    { name = "mpifield" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "pyccel", marker = "sys_platform != 'emscripten'" },
     { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "scope-profiler" },
+    { name = "threadpoolctl" },
+    { name = "xarray", version = "2025.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "xarray", version = "2026.9.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
 
 [[package]]
@@ -5540,14 +5527,15 @@ dependencies = [
 
 [[package]]
 name = "plasma-params"
-version = "0.1.0"
-source = { git = "https://github.com/max-models/plasma-params?branch=devel#a32c13a3bb7e8a99d0867e82e081100fc1a0b57e" }
+version = "0.2.0"
+source = { git = "https://github.com/max-models/plasma-params?branch=devel#40c79a1d65fe3387500cddf0f8b8607ba450af4b" }
 dependencies = [
     { name = "astropy", version = "6.1.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "astropy", version = "8.0.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "jsonschema" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "sympy" },
+    { name = "pyyaml" },
 ]
 
 [[package]]
@@ -5578,12 +5566,13 @@ web = [
 [[package]]
 name = "plasmacoll"
 version = "0.6.0"
-source = { git = "https://github.com/max-models/plasmacoll?branch=devel#dcee86145ea1598b6097ed1d037a0efb490b0370" }
+source = { git = "https://github.com/max-models/plasmacoll?branch=devel#2a873f41fb632215df425fafbf78848a6a7f00f4" }
 dependencies = [
     { name = "cunumpy" },
     { name = "methodcard" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "plasma-params" },
     { name = "pyccel", marker = "sys_platform != 'emscripten'" },
     { name = "scope-profiler" },
 ]
@@ -6178,8 +6167,8 @@ resolution-markers = [
     "python_full_version == '3.11.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version == '3.11.*' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "networkx", version = "3.7", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "networkx", version = "3.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "onnxruntime", marker = "python_full_version >= '3.11'" },
     { name = "psutil", marker = "python_full_version >= '3.11'" },
@@ -6487,15 +6476,15 @@ resolution-markers = [
     "python_full_version < '3.11'",
 ]
 dependencies = [
-    { name = "cyclopts", version = "4.25.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "cyclopts", version = "5.3.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "cyclopts", version = "4.25.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "cyclopts", version = "5.3.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "matplotlib" },
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "pillow" },
     { name = "pooch" },
-    { name = "pyobjc-framework-cocoa", version = "12.2.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and sys_platform == 'darwin' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "pyobjc-framework-cocoa", version = "13.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and sys_platform == 'darwin' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "pyobjc-framework-cocoa", version = "12.2.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and sys_platform == 'darwin' and extra == 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "pyobjc-framework-cocoa", version = "13.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and sys_platform == 'darwin' and extra == 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "pyvista-validation" },
     { name = "scooby" },
     { name = "typing-extensions" },
@@ -6526,15 +6515,15 @@ resolution-markers = [
     "python_full_version < '3.11'",
 ]
 dependencies = [
-    { name = "cyclopts", version = "4.25.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "cyclopts", version = "5.3.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "cyclopts", version = "4.25.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "cyclopts", version = "5.3.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "matplotlib" },
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "pillow" },
     { name = "pooch" },
-    { name = "pyobjc-framework-cocoa", version = "12.2.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and sys_platform == 'darwin' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "pyobjc-framework-cocoa", version = "13.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and sys_platform == 'darwin' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "pyobjc-framework-cocoa", version = "12.2.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and sys_platform == 'darwin' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "pyobjc-framework-cocoa", version = "13.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and sys_platform == 'darwin' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "pyvista-validation" },
     { name = "scooby" },
     { name = "typing-extensions" },
@@ -6754,8 +6743,8 @@ version = "0.37.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "attrs" },
-    { name = "rpds-py", version = "0.30.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "rpds-py", version = "2026.9.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "rpds-py", version = "0.30.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "rpds-py", version = "2026.9.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/22/f5/df4e9027acead3ecc63e50fe1e36aca1523e1719559c499951bb4b53188f/referencing-0.37.0.tar.gz", hash = "sha256:44aefc3142c5b842538163acb373e24cce6632bd54bdb01b21ad5863489f50d8", size = 78036, upload-time = "2025-10-13T15:30:48.871Z" }
@@ -7479,8 +7468,8 @@ wheels = [
 
 [[package]]
 name = "scope-profiler"
-version = "0.9.0"
-source = { git = "https://github.com/max-models/scope-profiler?branch=devel#2e72ba9ff763c94911d82516d1d4ec0c0419c288" }
+version = "0.10.0"
+source = { git = "https://github.com/max-models/scope-profiler?branch=devel#0820ccb99f043cc1cdc5f46900d1192fb0181c28" }
 dependencies = [
     { name = "h5py" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -7501,7 +7490,7 @@ wheels = [
 [[package]]
 name = "simgeometry"
 version = "0.2.1"
-source = { git = "https://github.com/max-models/simgeometry?branch=devel#65a52976b84e6c270ac612d5947262fc36b79292" }
+source = { git = "https://github.com/max-models/simgeometry?branch=devel#7ac2aa1d22696f1a44677aacef409db2423a761a" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
@@ -7718,8 +7707,8 @@ dependencies = [
     { name = "matplotlib" },
     { name = "maybempi" },
     { name = "nest-asyncio2", version = "1.7.2", source = { registry = "https://pypi.org/simple" } },
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "plotly" },
     { name = "pyccel" },
     { name = "pytest" },
@@ -7728,8 +7717,8 @@ dependencies = [
     { name = "pyvista", version = "0.49.0", source = { registry = "https://pypi.org/simple" } },
     { name = "pyyaml" },
     { name = "ruff", version = "0.16.10", source = { registry = "https://pypi.org/simple" } },
-    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "scope-profiler" },
     { name = "threadpoolctl" },
     { name = "tqdm", version = "4.70.0", source = { registry = "https://pypi.org/simple" } },
@@ -7737,8 +7726,8 @@ dependencies = [
     { name = "trame-vtk", version = "2.8.13", source = { registry = "https://pypi.org/simple" } },
     { name = "trame-vuetify" },
     { name = "vtk", version = "9.7.0", source = { registry = "https://pypi.org/simple" } },
-    { name = "xarray", version = "2025.6.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "xarray", version = "2026.9.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "xarray", version = "2025.6.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "xarray", version = "2026.9.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e4/db/cc4702b9f629df3b35cd5f7db3c3986bf51905c5b4a46b7cf6ffe252fbec/struphy-3.6.3.tar.gz", hash = "sha256:6cfc0fc4238b432347efa75ebc2ff40d07a1e54e3154ba7bdb557bad3e13eb8e", size = 4987082, upload-time = "2026-12-14T13:15:47.896Z" }
 wheels = [
@@ -7890,8 +7879,8 @@ wheels = [
 vis = [
     { name = "jupyterlab" },
     { name = "matplotlib" },
-    { name = "pymupdf", version = "1.28.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "pymupdf", version = "2.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "pymupdf", version = "1.28.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "pymupdf", version = "2.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "requests" },
 ]
 
@@ -8007,7 +7996,7 @@ resolution-markers = [
     "python_full_version < '3.11'",
 ]
 dependencies = [
-    { name = "colorama", marker = "(sys_platform == 'win32' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "colorama", marker = "(sys_platform == 'win32' or extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/21/3b/6c24bec5be5e743ffd99576daa5cc077722fc7d5bbc00bd133fa0c698dc6/tqdm-4.70.0.tar.gz", hash = "sha256:55b0b0dbd97462d06ebee91e4dac24ed4d4702be82b24f07e6c1d27e08cea220", size = 795438, upload-time = "2026-07-27T11:33:15.271Z" }
 wheels = [
@@ -8034,7 +8023,7 @@ resolution-markers = [
     "python_full_version < '3.11'",
 ]
 dependencies = [
-    { name = "colorama", marker = "(sys_platform == 'win32' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "colorama", marker = "sys_platform == 'win32' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/0d/ea/b2a5bd54b28a324dae8211928b2d730b6547500342c7e6c6dea08bd0a485/tqdm-4.70.1.tar.gz", hash = "sha256:cefd0eca11b2a37a3aee776544d4f4ae913f02688135b5556b8788dfa474afc4", size = 171846, upload-time = "2026-09-11T07:25:16.601Z" }
 wheels = [
@@ -8128,8 +8117,8 @@ name = "trame-rca"
 version = "2.11.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-dev' and extra == 'extra-12-freeofcharge-struphy') or (extra == 'extra-12-freeofcharge-docs' and extra == 'extra-12-freeofcharge-struphy')" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and extra != 'extra-12-freeofcharge-struphy' or (extra == 'extra-12-freeofcharge-dev' or extra == 'extra-12-freeofcharge-docs') and extra == 'extra-12-freeofcharge-struphy'" },
     { name = "packaging" },
     { name = "pillow" },
     { name = "trame-client" },

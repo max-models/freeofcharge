@@ -251,9 +251,14 @@ def test_a_traced_beamlet_is_accelerated_to_the_beamlines_energy(optics):
         slope = markers.velocity[1] / markers.velocity[0]
         return np.sqrt(np.average(slope**2, weights=markers.power))
 
-    many = replace(line, markers=4000).beamlet()
-    assert rms(many) == pytest.approx(moments.rms_angle * shrink, rel=0.05)
-    assert line.trace().beamlet_divergence == pytest.approx(rms(beamlet), rel=0.05)
+    # 1e5 markers: the rms scatters by 0.25 % between seeds (2.5 % with 4000)
+    many = replace(line, markers=100_000).beamlet()
+    assert rms(many) == pytest.approx(moments.rms_angle * shrink, rel=0.02)
+    # the divergence is the spread about the mean slope, which a few markers leave off zero
+    slope = beamlet.velocity[1] / beamlet.velocity[0]
+    mean = np.average(slope, weights=beamlet.power)
+    spread = np.sqrt(np.average((slope - mean) ** 2, weights=beamlet.power))
+    assert line.trace().beamlet_divergence == pytest.approx(spread, rel=1e-3)
     with pytest.raises(ValueError, match="is not traced"):
         Beamline(**SMALL, optics=optics, optics_species="D-").beamlet()
 
