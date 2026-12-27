@@ -28,3 +28,20 @@ jobs:
       # uv cache on another crash with an illegal instruction; build for baseline x86-64.
       cmake-args: -DGVEC_ADD_COMPILE_FLAGS_MACHINE=-march=x86-64
       cache-suffix: portable-gvec
+
+  # The one check that a PR into devel requires: it fails unless every job above passed.
+  static-ok:
+    if: always()
+    needs: [static]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Check that every job passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          MAY_SKIP: ""
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e --arg skip "$MAY_SKIP" 'all(to_entries[];
+            .value.result == "success"
+            or (.value.result == "skipped" and (.key | IN($skip | split(" ")[]))))' > /dev/null
