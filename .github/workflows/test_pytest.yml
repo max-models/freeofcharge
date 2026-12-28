@@ -1,5 +1,9 @@
 name: Test Pytest
 
+# A pull request into devel and a push to devel run the tests not marked `slow` on the newest Python, and
+# those of DESC and Struphy only if their adapters change. A pull request into main and the nightly run
+# of devel run everything. The injector chain has its own workflow (chain_test.yml).
+
 on:
   push:
     branches:
@@ -7,6 +11,16 @@ on:
       - devel
   # any base: a stacked pull request targets the branch below it
   pull_request:
+  schedule:
+    - cron: "41 2 * * *" # does nothing if devel did not change
+  workflow_dispatch: # everything, on any branch
+
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 env:
   # A PR to main or a push to main (the release) uses PyPI versions only; devel uses the
@@ -17,12 +31,26 @@ env:
   CMAKE_ARGS: -DGVEC_ADD_COMPILE_FLAGS_MACHINE=-march=x86-64
 
 jobs:
+  plan:
+    permissions:
+      actions: read
+      contents: read
+    uses: max-models/template-python/.github/workflows/shared_plan.yml@devel
+    with:
+      paths: >-
+        src/freeofcharge/desc_equilibrium.py src/freeofcharge/struphy_equilibrium.py
+        src/freeofcharge/tests/unit/test_desc_equilibrium.py
+        src/freeofcharge/tests/unit/test_struphy_equilibrium.py
+        .github/workflows/test_pytest.yml pyproject.toml
+
   pytest:
+    needs: plan
+    if: needs.plan.outputs.level != 'none'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ${{ fromJSON(needs.plan.outputs.level == 'light' && '["3.13"]' || '["3.10", "3.11", "3.12", "3.13"]') }}
 
     steps:
       - name: Checkout code
@@ -41,10 +69,16 @@ jobs:
       - name: Install project
         run: uv sync --extra test
 
-      - name: Run tests with coverage
-        run: uv run pytest --cov --cov-report=xml --cov-report=term .
+      - name: Run the fast tests
+        if: needs.plan.outputs.level == 'light'
+        run: uv run pytest -n auto -m "not slow" --durations=10 .
+
+      - name: Run all tests with coverage
+        if: needs.plan.outputs.level == 'full'
+        run: uv run pytest -n auto --cov --cov-report=xml --cov-report=term --durations=25 .
 
       - name: Upload coverage to Codecov
+        if: needs.plan.outputs.level == 'full'
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -53,6 +87,8 @@ jobs:
           fail_ci_if_error: false
 
   desc:
+    needs: plan
+    if: needs.plan.outputs.touched == 'true'
     # DESC (and JAX) only here: its tests compile for minutes, and its pins stay out of
     # the main jobs.
     runs-on: ubuntu-latest
@@ -85,6 +121,8 @@ jobs:
           fail_ci_if_error: false
 
   struphy:
+    needs: plan
+    if: needs.plan.outputs.touched == 'true'
     # Struphy only here: its kernels compile for minutes (pyccel, gfortran), and its pins
     # stay out of the main jobs.
     runs-on: ubuntu-latest
@@ -124,16 +162,27 @@ jobs:
   # The one check that a PR into devel requires: it fails unless every job above passed.
   tests-ok:
     if: always()
-    needs: [pytest, desc, struphy]
+    needs: [plan, pytest, desc, struphy]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
       - name: Check that every job passed
         env:
           RESULTS: ${{ toJSON(needs) }}
-          MAY_SKIP: ""
+          MAY_SKIP: ${{ needs.plan.outputs.level == 'none' && 'pytest desc struphy' || needs.plan.outputs.touched != 'true' && 'desc struphy' || '' }}
         run: |
           echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           echo "$RESULTS" | jq -e --arg skip "$MAY_SKIP" 'all(to_entries[];
             .value.result == "success"
             or (.value.result == "skipped" and (.key | IN($skip | split(" ")[]))))' > /dev/null
+
+  # An issue when the full tests of devel fail, closed when they pass again.
+  report:
+    if: always() && github.event_name != 'pull_request' && !contains(fromJSON('["light", "none"]'), needs.plan.outputs.level)
+    needs: [plan, pytest, desc, struphy]
+    permissions:
+      actions: read
+      issues: write
+    uses: max-models/template-python/.github/workflows/shared_failure_issue.yml@devel
+    with:
+      results: ${{ toJSON(needs) }}

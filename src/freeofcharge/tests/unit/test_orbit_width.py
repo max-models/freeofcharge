@@ -133,6 +133,7 @@ def _case_equilibrium(strength):
     ).equilibrium
 
 
+@pytest.mark.slow
 def test_high_field_is_the_identity():
     """Narrow orbits stay in their birth shell; the share that leaves falls as 1/B."""
     leaving = {}
@@ -259,6 +260,7 @@ def test_co_and_counter_beams_shift_opposite():
     assert shifts[1] > 0.005 and shifts[-1] < -0.005
 
 
+@pytest.mark.slow
 def test_first_orbit_is_closer_to_orbit_following():
     """In the 2.5 T benchmark geometry, the first orbit is much closer to follow_orbits than zero width."""
     case = ascot5.benchmark_case(markers=60, grid_points=65)

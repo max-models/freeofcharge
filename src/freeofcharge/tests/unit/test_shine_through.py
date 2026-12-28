@@ -79,6 +79,7 @@ def _unattenuated(beam: foc.NeutralBeam) -> Deposition:
 # ----------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_the_shine_through_power_reaches_the_wall(iter_like):
     eq, _, beam, deposition = iter_like
     assert 0.3 < deposition.shine_through_fraction < 0.8
@@ -143,6 +144,7 @@ def test_an_open_panel_misses_part_of_the_beam():
 # ----------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_lines_through_the_edges_of_an_open_plate_hit_it():
     """Lines aimed exactly at the plate's edges and vertices are traced again, not lost."""
     side, m, power, energy = 0.6, 600, 1e6, 1e5
@@ -159,6 +161,7 @@ def test_lines_through_the_edges_of_an_open_plate_hit_it():
     assert loads.attrs["missed_power"] == 0.0
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("alpha_deg", [0.0, 30.0, 60.0])
 def test_a_uniform_beam_on_a_tilted_plate(alpha_deg):
     alpha = np.radians(alpha_deg)
@@ -182,6 +185,7 @@ def test_a_uniform_beam_on_a_tilted_plate(alpha_deg):
     assert loads.attrs["peak_wall_load"] == pytest.approx(analytic, rel=5e-3)
 
 
+@pytest.mark.slow
 def test_the_peak_of_a_gaussian_beam_converges_with_the_mesh():
     r"""Face averages approach the peak $P\cos\alpha / (2\pi\sigma^2)$ at second order."""
     alpha, sigma, power, energy, size = np.radians(60.0), 0.1, 1e6, 1e5, 1.0
@@ -299,6 +303,7 @@ def test_a_fourier_wall_gives_a_theta_phi_map():
 # ----------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_combined_depositions_keep_the_transmission(iter_like):
     eq, plasma, beam, deposition = iter_like
     other = foc.deposit(beam, eq, plasma, step=0.03, births_per_marker=0)

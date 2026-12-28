@@ -42,6 +42,7 @@ def _points(equilibrium, n=60, seed=0, rho=(0.05, 0.95)):
     return nodes, np.stack([r * np.cos(phi), r * np.sin(phi), z], -1)
 
 
+@pytest.mark.slow
 def test_is_a_magnetic_equilibrium(vacuum):
     assert isinstance(vacuum, MagneticEquilibrium)
     lower, upper = vacuum.bounds

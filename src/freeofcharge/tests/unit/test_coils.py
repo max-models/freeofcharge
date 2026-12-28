@@ -38,6 +38,7 @@ def loop_field(radius, current, r, z):
     return b_r, b_z
 
 
+@pytest.mark.slow
 def test_loop_on_axis_and_off_axis():
     coils = loop()
     z = np.array([0.0, 0.5, 2.0])

@@ -340,6 +340,7 @@ def test_energy_diffusion_relaxes_to_the_electron_temperature():
 # ----------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_orbits_reproduce_the_local_slowing_down():
     """High field, small orbits: the orbit-following moments are slow_down's."""
     eq = foc.Equilibrium.solovev(3.0, 0.6, 1.5, 10.0, 1.2, wall_psi_n=None)
@@ -403,6 +404,7 @@ class _FakeDeposition:
         self.rho_edges = np.asarray(rho_edges, dtype=float)
 
 
+@pytest.mark.slow
 def test_wall_losses_and_loads(tokamak):
     eq, field, wall = tokamak
     # trapped ions of 1.5 MeV born near the edge: their banana orbits reach the wall
@@ -458,6 +460,7 @@ def test_wall_losses_and_loads(tokamak):
     assert np.array_equal(plain.markers.fate, reference.markers.fate)
 
 
+@pytest.mark.slow
 def test_losses_at_rho_limit_without_a_wall(tokamak):
     _, field, _ = tokamak
     rng = np.random.default_rng(5)
@@ -475,6 +478,7 @@ def test_losses_at_rho_limit_without_a_wall(tokamak):
     assert np.isnan(result.to_dataset().fast_ion_density).all()
 
 
+@pytest.mark.slow
 def test_fourier_wall_gives_a_map(tokamak):
     from simgeometry.objects.fourier_surface import FourierSurface
 
@@ -569,6 +573,7 @@ def test_traces_have_plasma_plots_layout(tokamak):
     assert subset.sizes["marker"] == 2
 
 
+@pytest.mark.slow
 def test_pyccel_source_runs_as_python(tokamak):
     """The Pyccel source, uncompiled, gives the NumPy version's result."""
     from freeofcharge.kernels.guiding_centre_push import guiding_centre_push_pyccel

@@ -145,6 +145,7 @@ def test_thermonuclear_rate_by_hand(setup):
     assert not np.any(thermonuclear_rate(plasma, surfaces, "T(d,n)4He"))
 
 
+@pytest.mark.slow
 def test_deuterium_beam_into_tritium(setup):
     equilibrium, surfaces, _, deposition = setup
     plasma = foc.Plasma.parabolic(
@@ -189,6 +190,7 @@ def test_dataset_and_errors(setup):
         neutron_rates(deposition, plasma, other)
 
 
+@pytest.mark.slow
 def test_jet_like_rate_is_of_the_order_of_jet_neutron_rates():
     # JET deuterium plasmas with ~10 MW of ~100 keV deuterium beams: total DD
     # neutron rates of 1e15 to 1e16 n/s, mostly beam-target

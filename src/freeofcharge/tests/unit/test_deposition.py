@@ -89,6 +89,7 @@ def test_without_a_wall_the_line_crosses_the_plasma_twice():
     assert -np.log(result.shine_through_fraction) == pytest.approx(tau, rel=1e-4)
 
 
+@pytest.mark.slow
 def test_births_sample_the_deposition_profile(equilibrium):
     plasma = Plasma.parabolic(6e19, 4e3, ions={"D": (2, 1, 1.0)})
     origin, direction = tangential_injection(R0 - 0.2, R0 + 3 * A)
@@ -187,6 +188,7 @@ def test_deposition_matches_the_ray_casting_reference():
     )
 
 
+@pytest.mark.slow
 def test_births_and_wall_hits_point_back_to_their_markers(equilibrium):
     plasma = Plasma.parabolic(2e19, 5e3, ions={"D": (2, 1, 1.0)})
     origin, direction = tangential_injection(R0, R0 + 3 * A)
