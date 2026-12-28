@@ -71,11 +71,11 @@ jobs:
 
       - name: Run the fast tests
         if: needs.plan.outputs.level == 'light'
-        run: uv run pytest -n auto -m "not slow" --durations=10 .
+        run: uv run pytest -n logical -m "not slow" --durations=10 .
 
       - name: Run all tests with coverage
         if: needs.plan.outputs.level == 'full'
-        run: uv run pytest -n auto --cov --cov-report=xml --cov-report=term --durations=25 .
+        run: uv run pytest -n logical --cov --cov-report=xml --cov-report=term --durations=25 .
 
       - name: Upload coverage to Codecov
         if: needs.plan.outputs.level == 'full'
