@@ -7,6 +7,9 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- CI: a pull request into `devel` runs the tests not marked `slow` on Python 3.13, those of DESC and
+  Struphy if their adapters change, and only the notebooks it changes. Everything runs every night on
+  `devel` and on pull requests into `main`. A failure of the nightly run opens an issue.
 - takeout is renamed plasma-data (`import plasma_data`), from PyPI; it is a direct
   dependency and `plasma_data_module` is gone.
 - The profile and distribution datasets follow plasma-data's output layout

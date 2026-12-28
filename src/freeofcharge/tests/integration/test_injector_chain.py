@@ -23,6 +23,8 @@ import freeofcharge as foc
 from freeofcharge import chain
 from freeofcharge.tests.integration.stages import stage
 
+pytestmark = pytest.mark.slow  # pull requests run it in the workflow "Chain Test"
+
 pytest.importorskip("globalplasma", reason="the chain needs freeofcharge[chain]")
 
 RF_POWER = np.array([3.0e5, 6.0e5])  # W

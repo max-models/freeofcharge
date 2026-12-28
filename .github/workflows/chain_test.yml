@@ -171,3 +171,14 @@ jobs:
           echo "$RESULTS" | jq -e --arg skip "$MAY_SKIP" 'all(to_entries[];
             .value.result == "success"
             or (.value.result == "skipped" and (.key | IN($skip | split(" ")[]))))' > /dev/null
+
+  # An issue when the weekly run or the one after a release fails, closed when it passes again.
+  report:
+    if: always() && github.event_name != 'pull_request'
+    needs: [changes, chain]
+    permissions:
+      actions: read
+      issues: write
+    uses: max-models/template-python/.github/workflows/shared_failure_issue.yml@devel
+    with:
+      results: ${{ toJSON(needs) }}

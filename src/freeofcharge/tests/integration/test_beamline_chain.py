@@ -27,6 +27,8 @@ import freeofcharge as foc
 from freeofcharge.beamline import Beamline, inject
 from freeofcharge.tests.integration.stages import stage
 
+pytestmark = pytest.mark.slow  # pull requests run it in the workflow "Chain Test"
+
 ROWS, COLUMNS, MARKERS = 4, 3, 80
 PORT_RADIUS, TANGENCY_RADIUS = 9.0, 5.3  # m
 ELEMENTARY_CHARGE = 1.602176634e-19  # C

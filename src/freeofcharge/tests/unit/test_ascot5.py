@@ -155,6 +155,7 @@ def test_comparison_needs_the_same_shells(ours):
         ascot5.compare(ours, other)
 
 
+@pytest.mark.slow
 def test_the_field_changes_only_the_orbit_widths():
     # the field scan of the benchmark: freeofcharge's answer must not move
     cases = [

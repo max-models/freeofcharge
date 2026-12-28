@@ -248,6 +248,7 @@ def test_shells_must_match(tokamak_deposition):
 # ----------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_orbit_histogram_matches_the_local_distribution():
     """High field, large aspect ratio: narrow orbits and little mirror force."""
     eq = foc.Equilibrium.solovev(10.0, 0.6, 1.5, 10.0, 1.2, wall_psi_n=None)
@@ -303,6 +304,7 @@ def test_orbit_histogram_matches_the_local_distribution():
         assert np.nanmax(np.abs(ratio.values[1:] - 1)) < 0.1
 
 
+@pytest.mark.slow
 def test_collisionless_histogram_and_errors():
     eq = foc.Equilibrium.solovev(3.0, 0.6, 1.5, 3.0, 1.2, wall_psi_n=None)
     field = orbits.orbit_field(eq, (48, 4, 48))

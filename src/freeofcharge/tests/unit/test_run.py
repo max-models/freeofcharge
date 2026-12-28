@@ -97,6 +97,7 @@ def single(equilibrium, plasma, surfaces):
     return beam, result
 
 
+@pytest.mark.slow
 def test_totals_equal_the_steps_one_by_one(single, equilibrium, plasma, surfaces):
     beam, ds = single
     deposition = deposit(
@@ -190,6 +191,7 @@ def test_netcdf_round_trip(single, tmp_path, engine):
     assert back.attrs["inputs"] == ds.attrs["inputs"]
 
 
+@pytest.mark.slow
 def test_sources_and_isotopes_add_up(equilibrium, plasma, surfaces):
     beam = _beam(markers=100)
     box = InjectorBox("box", (_source("box/S1"), _source("box/S2")))
@@ -293,6 +295,7 @@ def test_dt_plasma_counts_both_reactions(equilibrium, surfaces):
     np.testing.assert_allclose(ds.neutron_emissivity, total, rtol=1e-14)
 
 
+@pytest.mark.slow
 def test_requested_reactions(equilibrium, plasma, surfaces):
     ds = run_nbi(
         equilibrium,
@@ -480,6 +483,7 @@ def test_cli_round_trip(tmp_path, capsys):
     assert float(ds.neutron_rate) == float(direct.neutron_rate)
 
 
+@pytest.mark.slow
 def test_cli_entry_point_in_a_subprocess(tmp_path):
     params = _write(
         tmp_path,
@@ -633,6 +637,7 @@ def test_markers_in_the_beamline_frame_are_placed(tmp_path):
         build_inputs(params, tmp_path)
 
 
+@pytest.mark.slow
 def test_other_kinds_build(tmp_path, equilibrium):
     equilibrium.to_geqdsk(tmp_path / "g.eqdsk")
     beam = _beam(markers=20)
@@ -719,6 +724,7 @@ markers = 20
         _check_params(params)
 
 
+@pytest.mark.slow
 def test_vmec_parameters_run_3d(tmp_path):
     pytest.importorskip("vmecpp")
     boundary = DATA / "coilstellaration_boundary.json"

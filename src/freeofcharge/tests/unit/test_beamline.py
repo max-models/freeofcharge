@@ -40,6 +40,7 @@ def traced():
     return Beamline(**SMALL).trace()
 
 
+@pytest.mark.slow
 def test_the_power_of_the_beamline_adds_up(traced):
     line, summary = traced.beamline, traced.summary
     assert line.power == pytest.approx(40e6)
@@ -180,6 +181,7 @@ def test_a_stray_field_bends_the_reionized_ions(traced):
     assert 0.0 < bent.power_on("duct, reionized") < reionized
 
 
+@pytest.mark.slow
 def test_the_design_problem_runs_in_beamtracers_search(tokamak):
     from beamtracer.optimization import scan
 
@@ -234,6 +236,7 @@ def optics():
     return NegativeIonBeamlet(**COARSE)
 
 
+@pytest.mark.slow
 def test_a_traced_beamlet_is_accelerated_to_the_beamlines_energy(optics):
     line = Beamline(**SMALL, optics=optics)
     beamlet = line.beamlet()
