@@ -185,3 +185,37 @@ def test_transport_geometry_gradient_from_the_shape(ellipse):
     grad2 = np.einsum("...i,...i", normal, normal) / jac**2
     w = np.abs(jac) / np.abs(jac).sum(axis=(1, 2), keepdims=True)
     np.testing.assert_allclose(geo.grad_rho2, (w * grad2).sum(axis=(1, 2)), rtol=1e-8)
+
+
+def test_full_orbits_and_guiding_centres_agree_in_a_stellarator(ellipse):
+    """In GVEC's field the two meet as the Larmor radius falls (1.1 cm and 0.55 cm here)."""
+    from plasmacoll.constants import ATOMIC_MASS, ELEMENTARY_CHARGE
+
+    from freeofcharge import GriddedEquilibrium, orbits
+    from freeofcharge.full_orbits import full_orbits, trace_full_orbits
+
+    field = GriddedEquilibrium(ellipse, (48, 24, 48))
+    pitch = np.repeat([-0.9, -0.3, 0.2, 0.8], 8)
+    start = np.tile([3.1, 0.0, 0.0], (32, 1))
+    strength = np.linalg.norm(field.field_at(start), axis=1)
+    difference = []
+    for energy in (2e3, 5e2):
+        speed = np.sqrt(2 * energy * ELEMENTARY_CHARGE / ATOMIC_MASS)
+        centres = orbits.GuidingCentres(
+            start,
+            speed * pitch,
+            speed**2 * (1 - pitch**2) / (2 * strength),
+            np.ones(32),
+            ATOMIC_MASS,
+        )
+        ions = full_orbits(centres, field, np.tile(2 * np.pi * np.arange(8) / 8, 4))
+        duration = 60.0 / speed  # about three toroidal transits
+        full = trace_full_orbits(ions, field, duration, samples=101)
+        guiding = orbits.trace_orbits(centres, field, duration, samples=101, step=0.02)
+        assert np.all(np.isfinite(full.rho)) and float(full.rho.max()) < 1.0
+        mean = full.rho.values.reshape(101, 4, 8).mean(axis=2)
+        reference = guiding.rho.values[:, ::8]
+        difference.append(np.abs(mean - reference).max(axis=0))
+        assert np.all(difference[-1] < 2e-3 * np.ptp(reference, axis=0))
+    # second order in the Larmor radius
+    np.testing.assert_allclose(difference[0] / difference[1], 4.0, rtol=0.2)
