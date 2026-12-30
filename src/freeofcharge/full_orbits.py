@@ -277,7 +277,6 @@ def trace_full_orbits(
     references=(
         "[Qin et al., Phys. Plasmas 20, 084503 (2013)](https://doi.org/10.1063/1.4818428)",
     ),
-    components=(guiding_centres,),
 )
 def follow_full_orbits(
     markers: FullOrbits,
