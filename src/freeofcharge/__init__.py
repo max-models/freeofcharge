@@ -16,6 +16,7 @@ from freeofcharge.equilibrium import (
     monte_carlo_volumes,
     rho_coordinate,
 )
+from freeofcharge.full_orbits import FullOrbits, follow_full_orbits
 from freeofcharge.gridded_equilibrium import GriddedEquilibrium
 from freeofcharge.injectors import (
     BeamSource,
@@ -82,6 +83,7 @@ __all__ = [
     "Equilibrium",
     "FirstOrbitDeposition",
     "FluxSurfaces",
+    "FullOrbits",
     "GriddedEquilibrium",
     "InjectorBox",
     "IonSpecies",
@@ -100,6 +102,7 @@ __all__ = [
     "deposit",
     "deposit_sources",
     "distribution_moments",
+    "follow_full_orbits",
     "follow_orbits",
     "monte_carlo_volumes",
     "neutron_rates",

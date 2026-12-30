@@ -33,6 +33,7 @@ export default defineDocs({
 			'freeofcharge.trapping': 'Orbit-averaged pitch',
 			'freeofcharge.orbit_width': 'Orbit width',
 			'freeofcharge.orbits': 'Orbits',
+			'freeofcharge.full_orbits': 'Full orbits',
 			'freeofcharge.shine_through': 'Shine-through loads',
 			'freeofcharge.chain': 'Injector chain',
 			'freeofcharge.beamline': 'Beamline',

@@ -24,6 +24,11 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Full orbits (`freeofcharge.full_orbits`): `follow_full_orbits` and `trace_full_orbits` follow
+  fast ions with their gyration in the field of a `GriddedEquilibrium`, without collisions, by
+  Boris steps in a compiled C++ kernel; `full_orbits` puts ions on the Larmor circles of guiding
+  centres. They check the guiding centres of `freeofcharge.orbits`. mpiparticles is a direct
+  dependency (its Boris step). Docs example "Full orbits".
 - `benchmarks/ascot5/field_scan.py` scans the toroidal field in ASCOT5, in batches with a random
   seed each, and `ascot5.orbit_width_limit` gives the fast-ion current for zero orbit width with
   its error.

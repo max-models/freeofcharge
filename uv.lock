@@ -2028,6 +2028,7 @@ dependencies = [
     { name = "maybempi" },
     { name = "methodcard" },
     { name = "mpiarray" },
+    { name = "mpiparticles" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "plasma-data" },
@@ -2147,6 +2148,7 @@ requires-dist = [
     { name = "methodcard", git = "https://github.com/max-models/methodcard?branch=devel" },
     { name = "methodcard", extras = ["symbolic"], marker = "extra == 'test'", git = "https://github.com/max-models/methodcard?branch=devel" },
     { name = "mpiarray", git = "https://github.com/max-models/mpiarray?branch=devel" },
+    { name = "mpiparticles", git = "https://github.com/max-models/mpiparticles?branch=devel" },
     { name = "nbclient", marker = "extra == 'docs'", specifier = ">=0.11" },
     { name = "nbformat", marker = "extra == 'docs'", specifier = ">=5.11.1" },
     { name = "numpy" },
@@ -4097,7 +4099,7 @@ dependencies = [
 [[package]]
 name = "mpiparticles"
 version = "0.1.0"
-source = { git = "https://github.com/max-models/mpiparticles?branch=devel#350444c762bb1e46ab8b714d9eebbe8d7c383432" }
+source = { git = "https://github.com/max-models/mpiparticles?branch=devel#39a5abee4ebc4d753c1bbc6dcd5e32a7cc6e6205" }
 dependencies = [
     { name = "cunumpy" },
     { name = "maybempi" },
